@@ -880,12 +880,13 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       item: 'steamed rice',
       prep: 'for serving',
     },
-    expectedList: 'buy',
+    expectedList: 'staple',
     expectedItem: {
       item: 'steamed rice',
       qty: null,
       unit: '',
       category: 'pasta-grains',
+      staple: 'in-pantry',
     },
   },
   {
@@ -1326,13 +1327,12 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       desc: 'white or brown',
       prep: 'to serve',
     },
-    expectedList: 'staple',
+    expectedList: 'buy',
     expectedItem: {
       item: 'basmati rice',
       qty: null,
       unit: '',
       category: 'pasta-grains',
-      staple: 'in-pantry',
     },
   },
   {
@@ -4827,14 +4827,13 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       qty: 1,
       unit: 'cup',
     },
-    expectedList: 'staple',
+    expectedList: 'buy',
     expectedItem: {
-      item: 'rice',
+      item: 'sushi rice',
       qty: 1,
       unit: 'bag (2 lb)',
       category: 'pasta-grains',
       sizeNote: '1 cup needed',
-      staple: 'in-pantry',
     },
   },
   {
@@ -4862,7 +4861,7 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
     expectedItem: {
       item: 'spaghetti sauce',
       qty: 1,
-      unit: 'can (28 oz)',
+      unit: 'jar (24 oz)',
       category: 'canned-tomatoes',
       sizeNote: '24 oz needed',
     },
@@ -4925,7 +4924,7 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
     expectedItem: {
       item: 'marinara sauce',
       qty: 1,
-      unit: 'can (28 oz)',
+      unit: 'jar (24 oz)',
       category: 'canned-tomatoes',
       sizeNote: '20 oz needed',
     },
@@ -4937,14 +4936,13 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       unit: 'cup',
       prep: 'cooked',
     },
-    expectedList: 'staple',
+    expectedList: 'buy',
     expectedItem: {
       item: 'brown rice',
       qty: 1,
       unit: 'bag (2 lb)',
       category: 'pasta-grains',
       sizeNote: '2 cups needed',
-      staple: 'in-pantry',
     },
   },
   {
@@ -5076,6 +5074,79 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       unit: '',
       category: 'condiments',
       sizeNote: '2 tbsp needed',
+    },
+  },
+  {
+    input: {
+      item: 'linguine',
+      qty: 1,
+      unit: 'pound',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'linguine',
+      qty: 1,
+      unit: 'box (16 oz)',
+      category: 'pasta-grains',
+      sizeNote: '16 oz needed',
+    },
+  },
+  {
+    input: {
+      item: 'lasagna noodles',
+      qty: 1,
+      unit: 'box (16 oz)',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'lasagna noodles',
+      qty: 1,
+      unit: 'box (16 oz)',
+      category: 'pasta-grains',
+    },
+  },
+  {
+    input: {
+      item: 'egg noodles',
+      qty: 12,
+      unit: 'ounce',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'egg noodles',
+      qty: 1,
+      unit: 'bag (12 oz)',
+      category: 'pasta-grains',
+      sizeNote: '12 oz needed',
+    },
+  },
+  {
+    input: {
+      item: 'canned tomatoes',
+      qty: 1,
+      unit: 'can (15 oz)',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'canned tomatoes',
+      qty: 1,
+      unit: 'can (15 oz)',
+      category: 'canned-tomatoes',
+    },
+  },
+  {
+    input: {
+      item: 'jasmine rice',
+      qty: 1,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'jasmine rice',
+      qty: 1,
+      unit: 'bag (2 lb)',
+      category: 'pasta-grains',
+      sizeNote: '1 cup needed',
     },
   },
 ];

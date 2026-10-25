@@ -568,27 +568,164 @@
   {
     "canonicalName": "pasta",
     "category": "pasta-grains",
+    "items": ["pasta", "noodle", "noodles"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "orzo",
+    "category": "pasta-grains",
+    "items": ["orzo", "orzo pasta"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "spaghetti",
+    "category": "pasta-grains",
+    "items": ["spaghetti"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "penne",
+    "category": "pasta-grains",
+    "items": ["penne", "penne pasta"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "macaroni",
+    "category": "pasta-grains",
+    "items": ["macaroni", "elbow macaroni"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "fettuccine",
+    "category": "pasta-grains",
+    "items": ["fettuccine"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "linguine",
+    "category": "pasta-grains",
+    "items": ["linguine"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "rigatoni",
+    "category": "pasta-grains",
+    "items": ["rigatoni", "rigatoni pasta"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "lasagna noodles",
+    "category": "pasta-grains",
     "items": [
-      "pasta",
-      "macaroni",
-      "spaghetti",
-      "penne",
-      "noodle",
-      "noodles",
-      "fettuccine",
-      "linguine",
+      "lasagna noodles",
       "lasagna",
-      "elbow macaroni",
-      "rigatoni",
-      "orzo",
-      "orzo pasta",
-      "rigatoni pasta",
-      "ramen noodles",
-      "ramen noodle",
-      "fresh egg pasta",
-      "egg pasta",
-      "penne pasta",
-      "steamed rice"
+      "lasagna sheet",
+      "lasagna sheets",
+      "lasagne"
     ],
     "unitEquivalences": {
       "box (16 oz)": {
@@ -602,6 +739,44 @@
       "lb": {
         "base": "ounce",
         "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "egg noodles",
+    "category": "pasta-grains",
+    "items": ["egg noodles", "egg noodle", "fresh egg pasta", "egg pasta"],
+    "unitEquivalences": {
+      "bag (12 oz)": {
+        "base": "ounce",
+        "factor": 12
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "ramen noodles",
+    "category": "pasta-grains",
+    "items": ["ramen noodles", "ramen noodle"],
+    "unitEquivalences": {
+      "package (3 oz)": {
+        "base": "ounce",
+        "factor": 3
+      },
+      "package": {
+        "base": "ounce",
+        "factor": 3
+      },
+      "pack": {
+        "base": "ounce",
+        "factor": 3
       }
     }
   },
@@ -832,13 +1007,7 @@
   {
     "canonicalName": "tomato sauce",
     "category": "canned-tomatoes",
-    "items": [
-      "tomato sauce",
-      "spaghetti sauce",
-      "marinara sauce",
-      "pasta sauce",
-      "marinara"
-    ],
+    "items": ["tomato sauce"],
     "unitEquivalences": {
       "can (8 oz)": {
         "base": "ounce",
@@ -855,6 +1024,49 @@
       "can": {
         "base": "ounce",
         "factor": 15
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 8
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "pasta sauce",
+    "category": "canned-tomatoes",
+    "items": ["pasta sauce", "spaghetti sauce", "marinara sauce", "marinara"],
+    "unitEquivalences": {
+      "jar (24 oz)": {
+        "base": "ounce",
+        "factor": 24
+      },
+      "jar (25 oz)": {
+        "base": "ounce",
+        "factor": 25
+      },
+      "jar (32 oz)": {
+        "base": "ounce",
+        "factor": 32
+      },
+      "jar": {
+        "base": "ounce",
+        "factor": 24
+      },
+      "can (28 oz)": {
+        "base": "ounce",
+        "factor": 28
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 8
       },
       "pound": {
         "base": "ounce",
@@ -903,12 +1115,90 @@
     "pluralByDefault": true,
     "items": [
       "canned tomatoes",
-      "fire roasted tomato",
-      "crushed tomato",
-      "diced tomato",
       "canned tomato",
-      "stewed tomato"
+      "stewed tomato",
+      "whole peeled tomato",
+      "whole peeled tomatoes"
     ],
+    "unitEquivalences": {
+      "can (14.5 oz)": {
+        "base": "ounce",
+        "factor": 14.5
+      },
+      "can (15 oz)": {
+        "base": "ounce",
+        "factor": 15
+      },
+      "can (28 oz)": {
+        "base": "ounce",
+        "factor": 28
+      },
+      "can (400 g)": {
+        "base": "ounce",
+        "factor": 14.1
+      },
+      "can": {
+        "base": "ounce",
+        "factor": 14.5
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "diced tomatoes",
+    "category": "canned-tomatoes",
+    "pluralByDefault": true,
+    "items": [
+      "diced tomatoes",
+      "diced tomato",
+      "fire roasted tomato",
+      "fire roasted tomatoes",
+      "fire-roasted diced tomato",
+      "fire-roasted diced tomatoes"
+    ],
+    "unitEquivalences": {
+      "can (14.5 oz)": {
+        "base": "ounce",
+        "factor": 14.5
+      },
+      "can (15 oz)": {
+        "base": "ounce",
+        "factor": 15
+      },
+      "can (28 oz)": {
+        "base": "ounce",
+        "factor": 28
+      },
+      "can (400 g)": {
+        "base": "ounce",
+        "factor": 14.1
+      },
+      "can": {
+        "base": "ounce",
+        "factor": 14.5
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
+    "canonicalName": "crushed tomatoes",
+    "category": "canned-tomatoes",
+    "pluralByDefault": true,
+    "items": ["crushed tomatoes", "crushed tomato"],
     "unitEquivalences": {
       "can (15 oz)": {
         "base": "ounce",
@@ -924,7 +1214,7 @@
       },
       "can": {
         "base": "ounce",
-        "factor": 15
+        "factor": 28
       },
       "pound": {
         "base": "ounce",
@@ -2082,14 +2372,123 @@
     "canonicalName": "rice",
     "category": "pasta-grains",
     "staple": true,
-    "items": [
-      "rice",
-      "white rice",
-      "basmati rice",
-      "jasmine rice",
-      "sushi rice",
-      "brown rice"
-    ],
+    "items": ["rice"],
+    "unitEquivalences": {
+      "bag (2 lb)": {
+        "base": "cup",
+        "factor": 5
+      },
+      "bag (5 lb)": {
+        "base": "cup",
+        "factor": 12.5
+      },
+      "bag": {
+        "base": "cup",
+        "factor": 5
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 6.5
+      }
+    }
+  },
+  {
+    "canonicalName": "white rice",
+    "category": "pasta-grains",
+    "staple": true,
+    "items": ["white rice", "long-grain white rice", "steamed rice"],
+    "unitEquivalences": {
+      "bag (2 lb)": {
+        "base": "cup",
+        "factor": 5
+      },
+      "bag (5 lb)": {
+        "base": "cup",
+        "factor": 12.5
+      },
+      "bag": {
+        "base": "cup",
+        "factor": 5
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 6.5
+      }
+    }
+  },
+  {
+    "canonicalName": "sushi rice",
+    "category": "pasta-grains",
+    "items": ["sushi rice", "japanese short-grain rice", "calrose rice"],
+    "unitEquivalences": {
+      "bag (2 lb)": {
+        "base": "cup",
+        "factor": 5
+      },
+      "bag (5 lb)": {
+        "base": "cup",
+        "factor": 12.5
+      },
+      "bag": {
+        "base": "cup",
+        "factor": 5
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 6.5
+      }
+    }
+  },
+  {
+    "canonicalName": "brown rice",
+    "category": "pasta-grains",
+    "items": ["brown rice", "long-grain brown rice"],
+    "unitEquivalences": {
+      "bag (2 lb)": {
+        "base": "cup",
+        "factor": 5
+      },
+      "bag (5 lb)": {
+        "base": "cup",
+        "factor": 12.5
+      },
+      "bag": {
+        "base": "cup",
+        "factor": 5
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 6.5
+      }
+    }
+  },
+  {
+    "canonicalName": "basmati rice",
+    "category": "pasta-grains",
+    "items": ["basmati rice"],
+    "unitEquivalences": {
+      "bag (2 lb)": {
+        "base": "cup",
+        "factor": 5
+      },
+      "bag (5 lb)": {
+        "base": "cup",
+        "factor": 12.5
+      },
+      "bag": {
+        "base": "cup",
+        "factor": 5
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 6.5
+      }
+    }
+  },
+  {
+    "canonicalName": "jasmine rice",
+    "category": "pasta-grains",
+    "items": ["jasmine rice"],
     "unitEquivalences": {
       "bag (2 lb)": {
         "base": "cup",
