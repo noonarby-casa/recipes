@@ -99,10 +99,4 @@
     position: relative;
     display: flex;
   }
-
-  :global(.recipe-scale-panel .recipe-favorite-btn) {
-    margin-left: auto;
-    order: 99;
-    position: static;
-  }
 </style>

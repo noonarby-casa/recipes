@@ -11,6 +11,7 @@
     parseIsoDate,
   } from '../../utils/dates';
   import FavoriteButton from '../domain/FavoriteButton.svelte';
+  import CookPairingButton from '../domain/CookPairingButton.svelte';
   import ServingsPicker from '../domain/ServingsPicker.svelte';
 
   interface Props {
@@ -191,17 +192,24 @@
 </script>
 
 <div class="recipe-controls-panel">
-  <!-- Row 1: Servings Scaler & Favorite Button -->
+  <!-- Row 1: Servings Scaler, Cook Button & Favorite Button -->
   <div class="recipe-scale-panel">
-    {#if shortId}
-      <FavoriteButton {shortId} />
-    {/if}
     <div class="scale-header">
       <span class="scale-label">Servings</span>
     </div>
     <div class="scale-controls">
       <ServingsPicker value={portions} onChange={(v) => (portions = v)} />
       <span class="scale-subtitle">(Original: {baseServings})</span>
+    </div>
+    <div class="recipe-scale-actions">
+      <CookPairingButton
+        {currentPermalink}
+        buttonText="Cook with..."
+        variant="icon"
+      />
+      {#if shortId}
+        <FavoriteButton {shortId} />
+      {/if}
     </div>
   </div>
 
@@ -249,3 +257,12 @@
     </a>
   </div>
 </div>
+
+<style>
+  .recipe-scale-actions {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+</style>

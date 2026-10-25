@@ -163,3 +163,65 @@ export function codeToPermalink(
   }
   return `/${code}/`;
 }
+
+const TIME_PARAM_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Returns true if the value is a valid 24-hour `HH:MM` time string. */
+export function isValidTimeParam(val: string): boolean {
+  return TIME_PARAM_REGEX.test(val);
+}
+
+/**
+ * Resolves a 24-hour `HH:MM` string to a local epoch timestamp in milliseconds.
+ * Rolls forward to tomorrow (+24h) only if the time is more than 1 hour before `nowMs`.
+ */
+export function parseTimeParamToMs(hhmm: string, nowMs: number): number | null {
+  if (!isValidTimeParam(hhmm)) {
+    return null;
+  }
+  const [hoursStr, minutesStr] = hhmm.split(':');
+  const hours = Number(hoursStr);
+  const minutes = Number(minutesStr);
+  const target = new Date(nowMs);
+  target.setHours(hours, minutes, 0, 0);
+  if (target.getTime() < nowMs - 60 * 60 * 1000) {
+    target.setDate(target.getDate() + 1);
+  }
+  return target.getTime();
+}
+
+/** Formats a local epoch timestamp into a 24-hour `HH:MM` string for `<input type="time">`. */
+export function formatMsToTimeInput(ms: number): string {
+  const date = new Date(ms);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+/**
+ * Builds a `/cook/?recipes=...` URL using compact recipe shortIds (falling back
+ * to normalized permalink slugs when a recipe has no shortId).
+ * Optionally appends `&at=HH:MM` when a valid target ready-at time is pinned.
+ */
+export function buildCookUrl(
+  permalinks: string[],
+  recipes: Array<{ permalink: string; shortId?: string }>,
+  readyAt?: string | null,
+): string {
+  const norm = (p: string) => p.replace(/^\/+|\/+$/g, '');
+  const codes = permalinks
+    .map((p) => {
+      const target = norm(p);
+      if (!target) {
+        return '';
+      }
+      const matched = recipes.find((r) => norm(r.permalink) === target);
+      return matched?.shortId || target;
+    })
+    .filter(Boolean);
+  const base = `/cook/?recipes=${codes.map((c) => encodeURIComponent(c)).join(',')}`;
+  if (readyAt && isValidTimeParam(readyAt)) {
+    return `${base}&at=${readyAt}`;
+  }
+  return base;
+}

@@ -27,6 +27,10 @@ export const scrollable: Action<HTMLElement> = (node) => {
     characterData: true,
   });
 
+  const resizeObserver =
+    typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+  resizeObserver?.observe(node);
+
   update();
 
   return {
@@ -34,6 +38,7 @@ export const scrollable: Action<HTMLElement> = (node) => {
       node.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
       observer.disconnect();
+      resizeObserver?.disconnect();
     },
   };
 };

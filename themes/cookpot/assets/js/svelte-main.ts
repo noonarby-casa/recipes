@@ -14,6 +14,8 @@ import SettingsModal from './components/domain/SettingsModal.svelte';
 import RecipeShoppingList from './components/domain/RecipeShoppingList.svelte';
 import ShoppingDebugApp from './components/apps/ShoppingDebugApp.svelte';
 import ToastContainer from './components/primitives/ToastContainer.svelte';
+import MultiMealCookingApp from './components/apps/MultiMealCookingApp.svelte';
+import CookPairingButton from './components/domain/CookPairingButton.svelte';
 
 /** Registry mapping component names to Svelte component definitions. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,6 +32,8 @@ const COMPONENT_REGISTRY: Record<string, Component<any>> = {
   RecipeShoppingList,
   ShoppingDebugApp,
   ToastContainer,
+  MultiMealCookingApp,
+  CookPairingButton,
 };
 
 interface MountConfig {
@@ -45,6 +49,7 @@ const LEGACY_ISLAND_CONFIGS: MountConfig[] = [
   { component: 'MealPlannerApp', selector: '#meal-planner' },
   { component: 'ShoppingDebugApp', selector: '#shopping-debug-app' },
   { component: 'HomepageSearchApp', selector: '#homepage-search-mount' },
+  { component: 'MultiMealCookingApp', selector: '#multi-meal-cook-app' },
   {
     component: 'SingleRecipeScaler',
     selector: '#recipe-scale-mount',
@@ -88,8 +93,9 @@ const LEGACY_ISLAND_CONFIGS: MountConfig[] = [
       const selectedId = storageKey
         ? localStorage.getItem(storageKey) || (el.dataset['selected'] ?? '')
         : (el.dataset['selected'] ?? '');
+      const fullWidth = el.dataset['fullWidth'] === 'true';
 
-      return { options, selectedId, onChange: () => {} };
+      return { options, selectedId, fullWidth, onChange: () => {} };
     },
   },
 ];
@@ -174,8 +180,87 @@ function initSvelteIslands() {
   });
 }
 
+function initSingleRecipeMobileToggle() {
+  const mobileToggleEl = document.querySelector<HTMLElement>(
+    '.recipe-mobile-view-toggle',
+  );
+  if (!mobileToggleEl) {
+    return;
+  }
+
+  const ingredientsCol = document.querySelector<HTMLElement>(
+    '.ingredients-column',
+  );
+  const instructionsCol = document.querySelector<HTMLElement>(
+    '.instructions-column',
+  );
+  const ingredientsList = document.querySelector<HTMLElement>(
+    '.recipe-ingredients-list',
+  );
+  const shoppingList = document.querySelector<HTMLElement>(
+    '.shopping-list-wrapper',
+  );
+  const desktopShoppingToggle = document.querySelector<HTMLElement>(
+    '.shopping-view-toggle',
+  );
+
+  function updateView(tab: string) {
+    if (!ingredientsCol || !instructionsCol) {
+      return;
+    }
+
+    if (tab === 'instructions') {
+      ingredientsCol.classList.add('mobile-hidden');
+      instructionsCol.classList.remove('mobile-hidden');
+    } else {
+      ingredientsCol.classList.remove('mobile-hidden');
+      instructionsCol.classList.add('mobile-hidden');
+
+      if (tab === 'shopping') {
+        if (ingredientsList) {
+          ingredientsList.style.display = 'none';
+        }
+        if (shoppingList) {
+          shoppingList.style.display = 'block';
+        }
+        desktopShoppingToggle?.dispatchEvent(
+          new CustomEvent('change', {
+            bubbles: true,
+            detail: { value: 'shopping' },
+          }),
+        );
+      } else {
+        if (ingredientsList) {
+          ingredientsList.style.display = '';
+        }
+        if (shoppingList) {
+          shoppingList.style.display = 'none';
+        }
+        desktopShoppingToggle?.dispatchEvent(
+          new CustomEvent('change', {
+            bubbles: true,
+            detail: { value: 'recipe' },
+          }),
+        );
+      }
+    }
+  }
+
+  if (window.innerWidth < 768) {
+    updateView('ingredients');
+  }
+
+  mobileToggleEl.addEventListener('change', (e: Event) => {
+    const val = (e as CustomEvent<{ value: string }>).detail?.value;
+    if (val) {
+      updateView(val);
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initDarkMode();
   initRandomRecipe();
   initSvelteIslands();
+  initSingleRecipeMobileToggle();
 });

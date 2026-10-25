@@ -3,6 +3,7 @@
   import { plannerStore } from '../../stores/planner';
   import RecipeCard from './RecipeCard.svelte';
   import { recipesStore } from '../../stores/recipes';
+  import { buildCookUrl } from '../../utils/urlSync';
   import Icon from '../primitives/Icon.svelte';
   import {
     isControlTarget,
@@ -28,6 +29,15 @@
   let { day, dayName, editMode, onAddRecipe, onSwapRecipe, onEditDetails }: Props = $props();
 
   let items = $derived($plannerStore.plan.filter((p) => (p.date || p.day) === day));
+
+  let cookableItems = $derived(items.filter((p) => Boolean(p.permalink)));
+
+  let cookUrl = $derived.by(() =>
+    buildCookUrl(
+      cookableItems.map((p) => p.permalink ?? ''),
+      $recipesStore,
+    ),
+  );
 
   let isDragOver = $state(false);
 
@@ -117,6 +127,16 @@
     <div class="day-header-right">
       {#if dayTotalMin > 0}
         <span class="day-time-badge">{dayTotalMin} min</span>
+      {/if}
+      {#if !editMode && day !== 'supplemental' && cookableItems.length >= 2}
+        <a
+          href={cookUrl}
+          class="day-header-cook-btn"
+          aria-label="Cook meals for {dayName}"
+          title="Cook meals for {dayName}"
+        >
+          🍳
+        </a>
       {/if}
       {#if editMode}
         <button
@@ -252,6 +272,28 @@
     padding: 0;
     transition: all 0.2s ease;
     width: 22px;
+  }
+
+  .day-header-cook-btn {
+    align-items: center;
+    background: var(--font-controls-bg);
+    border: 1px solid var(--border-ultra-subtle);
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.75rem;
+    height: 22px;
+    justify-content: center;
+    line-height: 1;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    width: 22px;
+  }
+
+  .day-header-cook-btn:hover {
+    background-color: var(--noonblue-btn-hover-bg);
+    border-color: var(--noonblue);
+    transform: scale(1.08);
   }
 
   .day-header-add-btn:hover {

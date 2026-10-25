@@ -22,6 +22,8 @@
     editMode?: boolean;
     /** Whether this recipe is currently added to the plan (used when variant="compact"). */
     isPlanned?: boolean;
+    /** Optional dish highlight color palette when `isPlanned` is true (variant="compact"). */
+    plannedColor?: { bg: string; border: string; text: string };
     /** Callback triggered when removing the item (variant="planner"). */
     onRemove?: () => void;
     /** Callback triggered when swapping the item (variant="planner"). */
@@ -42,6 +44,7 @@
     showFavorite = true,
     editMode = false,
     isPlanned = false,
+    plannedColor,
     onRemove,
     onSwap,
     onEditDetails,
@@ -67,7 +70,15 @@
   );
   let extras = $derived(item?.extraIngredients || []);
   let imgUrl = $derived(
-    rec?.image260 || rec?.image180 || rec?.image130 || recipe?.image260 || recipe?.image180 || recipe?.image130 || '/icon-600.png'
+    rec?.image260 ||
+      rec?.image180 ||
+      rec?.image130 ||
+      rec?.image90 ||
+      recipe?.image260 ||
+      recipe?.image180 ||
+      recipe?.image130 ||
+      recipe?.image90 ||
+      '/icon-600.png',
   );
   let srcset = $derived.by(() => {
     const r = rec || recipe;
@@ -288,7 +299,13 @@
 
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="browse-card {isPlanned ? 'planned' : ''}" onclick={onClick}>
+  <div
+    class="browse-card {isPlanned ? 'planned' : ''}"
+    style={isPlanned && plannedColor
+      ? `--planned-bg: ${plannedColor.bg}; --planned-border: ${plannedColor.border}; --planned-text: ${plannedColor.text};`
+      : undefined}
+    onclick={onClick}
+  >
     <div class="browse-info">
       <div class="browse-img-wrapper">
         <img
@@ -637,9 +654,9 @@
   }
 
   .browse-badge {
-    background-color: rgba(0, 128, 216, 0.1);
+    background-color: var(--planned-bg, rgba(0, 128, 216, 0.1));
     border-radius: 3px;
-    color: var(--noonblue);
+    color: var(--planned-text, var(--noonblue));
     display: inline-block;
     font-size: 0.65rem;
     font-weight: 600;
@@ -664,8 +681,8 @@
   }
 
   .browse-card.planned {
-    background-color: var(--noonblue-bg-light);
-    border-color: var(--noonblue-border-light);
+    background-color: var(--planned-bg, var(--noonblue-bg-light));
+    border-color: var(--planned-border, var(--noonblue-border-light));
   }
 
   .browse-card.keyboard-focused {

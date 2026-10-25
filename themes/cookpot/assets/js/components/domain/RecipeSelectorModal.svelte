@@ -23,9 +23,11 @@
     onClose: () => void;
     /** Callback function triggered when a recipe is selected (receives the recipe's permalink). */
     onSelect: (permalink: string) => void;
+    /** Optional map of recipe permalink -> dish highlight color (overrides plannerStore planned state when provided). */
+    highlightedRecipes?: Record<string, { bg: string; border: string; text: string }>;
   }
 
-  let { isOpen, day, onClose, onSelect }: Props = $props();
+  let { isOpen, day, onClose, onSelect, highlightedRecipes }: Props = $props();
 
   let searchQuery = $state('');
   let keyboardFocusedIndex = $state(-1);
@@ -390,12 +392,16 @@
             {/if}
           {:else}
             {#each filteredRecipes as r, idx}
-              {@const isPlanned = plannedPermalinks.has(r.permalink)}
+              {@const highlightColor = highlightedRecipes?.[r.permalink]}
+              {@const isPlanned = highlightedRecipes
+                ? Boolean(highlightColor)
+                : plannedPermalinks.has(r.permalink)}
               <div class="card-wrapper {idx === keyboardFocusedIndex ? 'keyboard-focused' : ''}">
                 <RecipeCard
                   recipe={r}
                   variant="compact"
                   {isPlanned}
+                  plannedColor={highlightColor}
                   onClick={() => onSelect(r.permalink)}
                 />
               </div>

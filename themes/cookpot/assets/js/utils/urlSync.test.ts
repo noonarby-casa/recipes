@@ -7,6 +7,10 @@ import {
   parseRecipePortionToken,
   permalinkToCode,
   codeToPermalink,
+  buildCookUrl,
+  isValidTimeParam,
+  parseTimeParamToMs,
+  formatMsToTimeInput,
 } from './urlSync';
 
 describe('urlSync utility', () => {
@@ -81,5 +85,57 @@ describe('urlSync utility', () => {
 
     expect(codeToPermalink('rec1', recipes)).toBe('/recipes/chicken-tacos/');
     expect(codeToPermalink('unknown', recipes)).toBe('/unknown/');
+  });
+
+  test('buildCookUrl encodes recipe shortIds with normalized slug fallback', () => {
+    const recipes = [
+      { permalink: '/bang-bang-chicken/', shortId: 'bbc' },
+      { permalink: '/asian-noodle-chicken-salad/', shortId: 'ancs' },
+      { permalink: '/plain-pasta/' },
+    ];
+
+    expect(
+      buildCookUrl(
+        ['/asian-noodle-chicken-salad/', '/bang-bang-chicken/'],
+        recipes,
+      ),
+    ).toBe('/cook/?recipes=ancs,bbc');
+
+    expect(buildCookUrl(['bang-bang-chicken', '/plain-pasta/'], recipes)).toBe(
+      '/cook/?recipes=bbc,plain-pasta',
+    );
+
+    expect(buildCookUrl(['/bang-bang-chicken/'], recipes, '18:30')).toBe(
+      '/cook/?recipes=bbc&at=18:30',
+    );
+
+    expect(buildCookUrl(['/bang-bang-chicken/'], recipes, 'invalid')).toBe(
+      '/cook/?recipes=bbc',
+    );
+  });
+
+  test('isValidTimeParam, parseTimeParamToMs, and formatMsToTimeInput handle day rollover', () => {
+    expect(isValidTimeParam('00:00')).toBe(true);
+    expect(isValidTimeParam('18:45')).toBe(true);
+    expect(isValidTimeParam('24:00')).toBe(false);
+    expect(isValidTimeParam('6:30')).toBe(false);
+
+    // Reference time: 2026-12-11 23:30 local
+    const lateNight = new Date(2026, 11, 11, 23, 30, 0, 0).getTime();
+
+    // Slightly in the past (within 1 hour): stays on same day (23:00)
+    const slightPast = parseTimeParamToMs('23:00', lateNight);
+    expect(slightPast).toBe(new Date(2026, 11, 11, 23, 0, 0, 0).getTime());
+
+    // Midnight crossing (>1 hour earlier than 23:30): rolls to next day (00:15)
+    const afterMidnight = parseTimeParamToMs('00:15', lateNight);
+    expect(afterMidnight).toBe(new Date(2026, 11, 12, 0, 15, 0, 0).getTime());
+
+    // Invalid input returns null
+    expect(parseTimeParamToMs('bad', lateNight)).toBeNull();
+
+    expect(
+      formatMsToTimeInput(new Date(2026, 11, 11, 6, 5, 0, 0).getTime()),
+    ).toBe('06:05');
   });
 });

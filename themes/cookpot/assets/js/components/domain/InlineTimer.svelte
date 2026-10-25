@@ -12,12 +12,24 @@
     index: number;
     /** The parent DOM element to which this timer belongs. */
     target: HTMLElement;
+    /** Optional recipe title override (used when mounted outside a single recipe page). */
+    recipeTitle?: string;
+    /** Optional recipe URL override (used when mounted outside a single recipe page). */
+    recipeUrl?: string;
   }
 
-  let { duration, index, target }: Props = $props();
+  let {
+    duration,
+    index,
+    target,
+    recipeTitle: recipeTitleProp,
+    recipeUrl: recipeUrlProp,
+  }: Props = $props();
 
-  let recipeTitle: string = $state('');
-  let recipeUrl: string = $state('');
+  let domRecipeTitle: string = $state('');
+  let domRecipeUrl: string = $state('');
+  let recipeTitle: string = $derived(recipeTitleProp || domRecipeTitle);
+  let recipeUrl: string = $derived(recipeUrlProp || domRecipeUrl);
 
   // Parse duration using shared utility
   let parsed = $derived(parseDuration(duration));
@@ -118,9 +130,13 @@
   }
 
   onMount(() => {
-    const titleEl = document.querySelector('.recipe-title-bar h1');
-    recipeTitle = (titleEl ? titleEl.textContent?.trim() : '') || 'Recipe';
-    recipeUrl = window.location.pathname;
+    if (!recipeTitleProp) {
+      const titleEl = document.querySelector('.recipe-title-bar h1');
+      domRecipeTitle = (titleEl ? titleEl.textContent?.trim() : '') || 'Recipe';
+    }
+    if (!recipeUrlProp) {
+      domRecipeUrl = window.location.pathname;
+    }
 
     if (target && parsed) {
       const inactiveWidth = target.getBoundingClientRect().width;

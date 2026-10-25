@@ -7,8 +7,14 @@ disableKinds = ["taxonomy", "term"]
 [pagination]
   pagerSize = 10
 
+[outputFormats.MULTI]
+  mediaType = "application/json"
+  baseName = "multi"
+  isPlainText = true
+  notAlternative = true
+
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "RSS", "JSON", "MULTI"]
 
 [markup]
   [markup.goldmark]

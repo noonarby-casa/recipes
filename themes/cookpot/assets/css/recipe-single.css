@@ -116,6 +116,10 @@
   margin-top: 0;
 }
 
+.recipe-mobile-view-toggle {
+  display: none;
+}
+
 /* Premium Recipe Scaling & Controls Panel */
 .recipe-controls-panel {
   box-sizing: border-box;
@@ -614,6 +618,14 @@
     min-height: 0; /* Vital for grid scrolling child containers */
   }
 
+  #multi-meal-cook-app {
+    display: flex;
+    flex-direction: column;
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+  }
+
   /* Header column layout is defined in the general min-width: 768px media query */
   .recipe-controls-panel {
     margin: 0;
@@ -680,5 +692,21 @@
     grid-area: meta;
     margin-top: 0.25rem;
     padding-top: 0.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .recipe-mobile-view-toggle {
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .shopping-view-toggle {
+    display: none !important;
+  }
+
+  .ingredients-column.mobile-hidden,
+  .instructions-column.mobile-hidden {
+    display: none !important;
   }
 }
