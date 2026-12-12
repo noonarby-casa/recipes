@@ -4707,6 +4707,21 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
   },
   {
     input: {
+      item: 'apple',
+      qty: 4,
+      unit: 'cup',
+      prep: 'cubed',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'apple',
+      qty: 4,
+      unit: 'cup',
+      category: 'fresh-produce',
+    },
+  },
+  {
+    input: {
       item: 'salmon fillet',
       qty: 4,
     },

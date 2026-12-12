@@ -2070,6 +2070,16 @@
     }
   },
   {
+    "canonicalName": "apple",
+    "category": "fresh-produce",
+    "items": [
+      {
+        "singular": "apple",
+        "plural": "apples"
+      }
+    ]
+  },
+  {
     "canonicalName": "banana",
     "category": "fresh-produce",
     "items": [
