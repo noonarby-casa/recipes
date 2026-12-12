@@ -2654,6 +2654,25 @@
     }
   },
   {
+    "canonicalName": "self-raising flour",
+    "category": "baking",
+    "items": ["self-raising flour", "self raising flour", "self-rising flour"],
+    "unitEquivalences": {
+      "bag (2 lb)": {
+        "base": "cup",
+        "factor": 7.5
+      },
+      "bag": {
+        "base": "cup",
+        "factor": 7.5
+      },
+      "cup": {
+        "base": "ounce",
+        "factor": 4.25
+      }
+    }
+  },
+  {
     "canonicalName": "baking powder",
     "category": "baking",
     "staple": true,
@@ -3645,6 +3664,16 @@
       {
         "singular": "cremini mushroom",
         "plural": "cremini mushrooms"
+      }
+    ]
+  },
+  {
+    "canonicalName": "mushroom",
+    "category": "fresh-produce",
+    "items": [
+      {
+        "singular": "mushroom",
+        "plural": "mushrooms"
       }
     ]
   },

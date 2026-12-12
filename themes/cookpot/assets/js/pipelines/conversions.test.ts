@@ -5149,6 +5149,36 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       sizeNote: '1 cup needed',
     },
   },
+  {
+    input: {
+      item: 'mushroom',
+      qty: 200,
+      unit: 'gram',
+      prep: 'diced',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'mushroom',
+      qty: 200,
+      unit: 'grams',
+      category: 'fresh-produce',
+    },
+  },
+  {
+    input: {
+      item: 'self-raising flour',
+      qty: 0.5,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'self-raising flour',
+      qty: 1,
+      unit: 'bag (2 lb)',
+      category: 'baking',
+      sizeNote: '1/2 cup needed',
+    },
+  },
 ];
 
 function getAllIngredientsFromContent(): string[] {
