@@ -718,6 +718,25 @@
     }
   },
   {
+    "canonicalName": "cavatappi",
+    "category": "pasta-grains",
+    "items": ["cavatappi", "cavatappi pasta"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
     "canonicalName": "lasagna noodles",
     "category": "pasta-grains",
     "items": [
@@ -1591,6 +1610,11 @@
     "canonicalName": "ground pork",
     "category": "meat",
     "items": ["ground pork", "pork"]
+  },
+  {
+    "canonicalName": "ground lamb",
+    "category": "meat",
+    "items": ["ground lamb", "lamb"]
   },
   {
     "canonicalName": "chuck roast",

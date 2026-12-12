@@ -5194,6 +5194,36 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       sizeNote: '1/2 cup needed',
     },
   },
+  {
+    input: {
+      item: 'ground lamb',
+      qty: 6,
+      unit: 'ounce',
+      desc: '85-percent-lean, preferably grass-fed',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'ground lamb',
+      qty: 6,
+      unit: 'ounces',
+      category: 'meat',
+    },
+  },
+  {
+    input: {
+      item: 'cavatappi pasta',
+      qty: 1,
+      unit: 'pound',
+      desc: 'preferably whole grain',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'cavatappi pasta',
+      qty: 1,
+      unit: 'box (16 oz)',
+      category: 'pasta-grains',
+    },
+  },
 ];
 
 function getAllIngredientsFromContent(): string[] {
