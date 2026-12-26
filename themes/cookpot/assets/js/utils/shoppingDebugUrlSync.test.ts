@@ -94,7 +94,7 @@ describe('shoppingDebugUrlSync', () => {
       const result = serializeRecipeUrlParams(
         selected,
         MOCK_RECIPES,
-        'market-basket-pnh',
+        'standard',
       );
       expect(result.r).toBe('all');
       expect(result.l).toBeNull();
@@ -108,18 +108,14 @@ describe('shoppingDebugUrlSync', () => {
       const result = serializeRecipeUrlParams(
         selected,
         MOCK_RECIPES,
-        'standard',
+        'market-basket-pnh',
       );
       expect(result.r).toBe('vbc6.tcc');
-      expect(result.l).toBe('standard');
+      expect(result.l).toBe('market-basket-pnh');
     });
 
     test('returns r=null when zero recipes are selected', () => {
-      const result = serializeRecipeUrlParams(
-        {},
-        MOCK_RECIPES,
-        'market-basket-pnh',
-      );
+      const result = serializeRecipeUrlParams({}, MOCK_RECIPES, 'standard');
       expect(result.r).toBeNull();
       expect(result.l).toBeNull();
     });

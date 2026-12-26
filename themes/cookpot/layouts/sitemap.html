@@ -21,7 +21,7 @@
         <h1>{{ .Title }}</h1>
         <p>
           An index of all recipe collections, interactive planners, and tools
-          available at Noonarby Casa.
+          available at {{ site.Params.pwaName | default site.Title }}.
         </p>
       </div>
 
@@ -197,7 +197,7 @@
                           <span class="sitemap-meta-dot">•</span>
                         {{- end -}}
                         <span class="sitemap-recipe-source"
-                          >{{ .Params.recipeSource | default "Noonarby" }}</span
+                          >{{ .Params.recipeSource | default (site.Params.defaultRecipeSource | default "Homemade") }}</span
                         >
                       </div>
                       {{- with .Params.tags -}}

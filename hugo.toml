@@ -24,3 +24,6 @@ disableKinds = ["taxonomy", "term"]
 [params]
   pwaName = 'Noonarby Casa Recipes'
   description = 'Delicious homemade recipes from the Noonarby Casa.'
+  defaultRecipeSource = 'Noonarby'
+  githubURL = 'https://github.com/noonarby-casa/recipes'
+  defaultStoreLayout = 'market-basket-pnh'

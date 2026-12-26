@@ -48,7 +48,7 @@
               </span>
             </div>
           {{ end }}
-          {{ $recipeSource := .Params.recipeSource | default "Noonarby" }}
+          {{ $recipeSource := .Params.recipeSource | default (site.Params.defaultRecipeSource | default "Homemade") }}
           <div class="recipe-source">
             <svg
               class="source-icon"

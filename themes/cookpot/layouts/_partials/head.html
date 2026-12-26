@@ -30,7 +30,7 @@
 {{ else if .Summary }}
   {{ $description = .Summary | plainify | truncate 160 }}
 {{ else }}
-  {{ $description = "Delicious homemade recipes from the Noonarby Casa." }}
+  {{ $description = site.Params.description | default (printf "Recipes from %s." site.Title) }}
 {{ end }}
 <meta name="description" content="{{ $description }}" />
 

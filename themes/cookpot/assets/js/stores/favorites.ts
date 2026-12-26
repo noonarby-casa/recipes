@@ -1,9 +1,11 @@
 import { writable } from 'svelte/store';
 import { ls } from '../utils/storage';
 
-const LOCALSTORAGE_KEY = 'noonarby-favorite-recipes';
+const LOCALSTORAGE_KEY = 'cookpot-favorite-recipes';
+const LEGACY_LOCALSTORAGE_KEY = 'noonarby-favorite-recipes';
 
 function getFavoritesFromStorage(): string[] {
+  ls.migrateKey(LEGACY_LOCALSTORAGE_KEY, LOCALSTORAGE_KEY);
   const parsed = ls.getJson<unknown[]>(LOCALSTORAGE_KEY);
   if (Array.isArray(parsed)) {
     return parsed.filter((item): item is string => typeof item === 'string');

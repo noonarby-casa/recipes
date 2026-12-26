@@ -81,7 +81,7 @@ describe('shopping store & helpers', () => {
       shoppingCheckedStore.clearChecked();
 
       expect(get(shoppingCheckedStore)).toEqual({});
-      expect(ls.getJson('noonarby-shopping-checked-items-v3')).toBeNull();
+      expect(ls.getJson('cookpot-shopping-checked-items-v3')).toBeNull();
     });
   });
 

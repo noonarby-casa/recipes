@@ -5,9 +5,11 @@ import { ls } from '../utils/storage';
 
 import type { TimerState } from '../types';
 
-const STORAGE_KEY = 'noonarby-casa-timers';
+const STORAGE_KEY = 'cookpot-timers';
+const LEGACY_STORAGE_KEY = 'noonarby-casa-timers';
 
 function getStoredTimers(): TimerState[] {
+  ls.migrateKey(LEGACY_STORAGE_KEY, STORAGE_KEY);
   const parsed = ls.getJson<unknown>(STORAGE_KEY);
   if (Array.isArray(parsed)) {
     return parsed as TimerState[];

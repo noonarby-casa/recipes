@@ -35,7 +35,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
 
       await page.goto(targetPage);
@@ -81,7 +81,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
         localStorage.setItem('cooking-dashboard-minimized', 'true');
       });
 
@@ -112,7 +112,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
 
       await page.goto(targetPage);
@@ -147,7 +147,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: true,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
         localStorage.setItem('cooking-dashboard-minimized', 'true');
       });
 
@@ -172,7 +172,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
       // Wait for the UI to tick and apply class
       await page.clock.fastForward(100);
@@ -195,7 +195,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
       await page.clock.fastForward(100);
       await expect(fab).toHaveClass(/is-running/);
@@ -220,7 +220,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
         localStorage.setItem('cooking-dashboard-minimized', 'true');
       });
 
@@ -262,7 +262,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
       await page.goto(targetPage);
       await expect(toggleBtn).toBeVisible();
@@ -272,7 +272,7 @@ for (const targetPage of testPages) {
 
       // Scenario 2: Only back to meal plan button is active (clear timers first)
       await page.evaluate(() => {
-        localStorage.removeItem('noonarby-casa-timers');
+        localStorage.removeItem('cookpot-timers');
       });
       // Navigate to a recipe page with plan parameters
       await page.goto(
@@ -300,7 +300,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
       await page.goto(
         '/lemon-blueberry-bread/?from=plan&instanceId=test-instance',
@@ -333,7 +333,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
 
       await page.goto(targetPage);
@@ -366,7 +366,7 @@ for (const targetPage of testPages) {
           upperChimePlayed: false,
           updatedAt: Date.now(),
         };
-        localStorage.setItem('noonarby-casa-timers', JSON.stringify([timer]));
+        localStorage.setItem('cookpot-timers', JSON.stringify([timer]));
       });
 
       await page.goto(targetPage);

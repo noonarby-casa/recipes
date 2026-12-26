@@ -1,8 +1,7 @@
 import type { Recipe } from '../types';
 import { STORE_LAYOUTS } from '../data/store-sections';
+import { getDefaultStoreLayoutId } from './siteConfig';
 import { parseRecipePortionToken, permalinkToCode } from './urlSync';
-
-const DEFAULT_STORE_LAYOUT_ID = 'market-basket-pnh';
 
 export function parseRecipeUrlParams(
   recipes: Recipe[],
@@ -119,7 +118,7 @@ export function serializeRecipeUrlParams(
     }
   }
 
-  const lVal = layoutId !== DEFAULT_STORE_LAYOUT_ID ? layoutId : null;
+  const lVal = layoutId !== getDefaultStoreLayoutId() ? layoutId : null;
 
   let altVal: string | null = null;
   if (altSelections && Object.keys(altSelections).length > 0) {

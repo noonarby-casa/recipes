@@ -1,5 +1,7 @@
 import categoryKeywordsJson from '../../data/category-keywords.json';
 import usGrocerySizes from '../../data/stores/us-grocery.json';
+import { getDefaultStoreLayoutId } from '../utils/siteConfig';
+import { ls } from '../utils/storage';
 import type { ShoppingItem, StoreLayout, StoreSection } from '../types';
 
 export const CATEGORY_KEYWORDS: { category: string; keywords: string[] }[] =
@@ -319,26 +321,29 @@ export const STORE_LAYOUTS: StoreLayout[] = [
   },
 ];
 
-const STORAGE_KEY_STORE_LAYOUT = 'noonarby-store-layout';
+const STORAGE_KEY_STORE_LAYOUT = 'cookpot-store-layout';
+const LEGACY_STORAGE_KEY_STORE_LAYOUT = 'noonarby-store-layout';
 
 export function getActiveStoreLayoutId(): string {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    return (
-      localStorage.getItem(STORAGE_KEY_STORE_LAYOUT) || 'market-basket-pnh'
-    );
+  ls.migrateKey(LEGACY_STORAGE_KEY_STORE_LAYOUT, STORAGE_KEY_STORE_LAYOUT);
+  const saved = ls.getString(STORAGE_KEY_STORE_LAYOUT);
+  if (saved) {
+    return saved;
   }
-  return 'market-basket-pnh';
+  return getDefaultStoreLayoutId();
 }
 
 export function setActiveStoreLayoutId(id: string): void {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    localStorage.setItem(STORAGE_KEY_STORE_LAYOUT, id);
-  }
+  ls.setString(STORAGE_KEY_STORE_LAYOUT, id);
 }
 
 export function getActiveStoreLayout(): StoreLayout {
   const activeId = getActiveStoreLayoutId();
-  return STORE_LAYOUTS.find((l) => l.id === activeId) || STORE_LAYOUTS[0];
+  return (
+    STORE_LAYOUTS.find((l) => l.id === activeId) ||
+    STORE_LAYOUTS.find((l) => l.id === getDefaultStoreLayoutId()) ||
+    STORE_LAYOUTS[0]
+  );
 }
 
 export function getSectionForCategory(

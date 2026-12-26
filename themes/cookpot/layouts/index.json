@@ -27,7 +27,7 @@
     "dateMachine": {{ $page.Date | time.Format "2006-01-02T15:04:05-07:00" | jsonify }},
     "dateHuman": {{ $page.Date | time.Format ":date_long" | jsonify }},
     "times": {{ $page.Params.times | default slice | jsonify }},
-    "recipeSource": {{ $page.Params.recipeSource | default "Noonarby" | jsonify }},
+    "recipeSource": {{ $page.Params.recipeSource | default (site.Params.defaultRecipeSource | default "Homemade") | jsonify }},
     "servings": {{ $page.Params.servings | default 4 | jsonify }},
     "tags": {{ $page.Params.tags | default slice | jsonify }},
     {{- $flatIngredients := slice }}

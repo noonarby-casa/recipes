@@ -1,8 +1,10 @@
 import type { FiltersState } from '../types';
+import { getDefaultRecipeSource } from '../utils/siteConfig';
 import { persistedWritable } from '../utils/storage';
 import { syncStoreWithUrl } from './urlSyncStore';
 
-const FILTERS_KEY = 'noonarby-meal-plan-filters';
+const FILTERS_KEY = 'cookpot-meal-plan-filters';
+const LEGACY_FILTERS_KEY = 'noonarby-meal-plan-filters';
 
 const defaultFilters: FiltersState = {
   searchQuery: '',
@@ -17,6 +19,7 @@ export const filtersStore = persistedWritable<FiltersState>(
   FILTERS_KEY,
   defaultFilters,
   {
+    legacyKey: LEGACY_FILTERS_KEY,
     deserializer: (raw) => {
       const stored = raw as Record<string, unknown> | null;
       return {
@@ -152,7 +155,7 @@ export function filterRecipes(
       }
     }
 
-    const rSrc = r.recipeSource || 'Noonarby';
+    const rSrc = r.recipeSource || getDefaultRecipeSource();
     if (includedSources.length > 0) {
       const inc = includedSources.some(
         (s) => s.trim().toLowerCase() === rSrc.trim().toLowerCase(),
@@ -247,7 +250,7 @@ export function calculateSourceTallies(
       return;
     }
 
-    const rSrc = r.recipeSource || 'Noonarby';
+    const rSrc = r.recipeSource || getDefaultRecipeSource();
     const otherExcSources = excludedSources.filter(
       (s) => s.trim().toLowerCase() !== rSrc.trim().toLowerCase(),
     );

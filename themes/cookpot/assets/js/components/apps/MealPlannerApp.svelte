@@ -250,7 +250,7 @@
         return { ...planned, scale: nextPortions / defaultServings };
       });
       if (!state.isPreviewing) {
-        ls.setJson('noonarby-meal-plan', nextPlan);
+        ls.setJson('cookpot-meal-plan', nextPlan);
       }
       return {
         ...state,
@@ -316,7 +316,7 @@
           : p,
       );
       if (!state.isPreviewing) {
-        ls.setJson('noonarby-meal-plan', nextPlan);
+        ls.setJson('cookpot-meal-plan', nextPlan);
       }
       return {
         ...state,

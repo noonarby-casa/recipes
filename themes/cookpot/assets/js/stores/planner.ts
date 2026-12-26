@@ -15,15 +15,20 @@ import {
   getMondayOfWeek,
 } from '../utils/dates';
 
-const STORAGE_KEY = 'noonarby-calendar-ledger';
+const STORAGE_KEY = 'cookpot-calendar-ledger';
+const LEGACY_LEDGER_STORAGE_KEY = 'noonarby-calendar-ledger';
 const LEGACY_STORAGE_KEY = 'noonarby-meal-plan';
+const BANNER_DISMISSED_KEY = 'cookpot-planner-banner-dismissed';
+const LEGACY_BANNER_DISMISSED_KEY = 'noonarby-planner-banner-dismissed';
 
 export type CalendarLedger = Record<string, PlannedItem[]>;
 
 /**
- * Performs legacy migration from `noonarby-meal-plan` to `noonarby-calendar-ledger` if needed.
+ * Performs legacy migration from `noonarby-calendar-ledger` / `noonarby-meal-plan`
+ * to `cookpot-calendar-ledger` if needed.
  */
 export function getCalendarLedgerFromStorage(): CalendarLedger {
+  ls.migrateKey(LEGACY_LEDGER_STORAGE_KEY, STORAGE_KEY);
   const existingLedger = ls.getJson<CalendarLedger>(STORAGE_KEY);
   if (existingLedger && Object.keys(existingLedger).length > 0) {
     return existingLedger;
@@ -107,7 +112,7 @@ function saveLedgerToStorage(ledger: CalendarLedger): void {
 export function exportLedgerBackup(): void {
   const ledger = getCalendarLedgerFromStorage();
   const dateStr = formatIsoDate(new Date());
-  ls.downloadJson(`noonarby-recipes-history-${dateStr}.json`, ledger);
+  ls.downloadJson(`cookpot-recipes-history-${dateStr}.json`, ledger);
 }
 
 /**
@@ -375,7 +380,8 @@ export const plannerStore = {
       const target = state.plan[idx];
       const nextPlan = state.plan.filter((p) => p.instanceId !== instanceId);
       if (nextPlan.length === 0) {
-        ls.remove('noonarby-planner-banner-dismissed');
+        ls.remove(BANNER_DISMISSED_KEY);
+        ls.remove(LEGACY_BANNER_DISMISSED_KEY);
       }
 
       const recipes = get(recipesStore);
@@ -493,7 +499,8 @@ export const plannerStore = {
       return;
     }
     const backupPlan = [...currentPlan];
-    ls.remove('noonarby-planner-banner-dismissed');
+    ls.remove(BANNER_DISMISSED_KEY);
+    ls.remove(LEGACY_BANNER_DISMISSED_KEY);
     store.update((state) => commitPlan(state, []));
 
     showToast({

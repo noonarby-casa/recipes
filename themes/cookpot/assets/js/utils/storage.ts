@@ -58,6 +58,19 @@ export const ls = {
     return localStorage.getItem(key) !== null;
   },
 
+  migrateKey(legacyKey: string, newKey: string): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    if (localStorage.getItem(newKey) === null) {
+      const legacyVal = localStorage.getItem(legacyKey);
+      if (legacyVal !== null) {
+        localStorage.setItem(newKey, legacyVal);
+        localStorage.removeItem(legacyKey);
+      }
+    }
+  },
+
   getStorageUsage(): {
     bytes: number;
     kb: number;
@@ -105,6 +118,7 @@ import { writable, type Writable } from 'svelte/store';
 
 export interface PersistOptions<T> {
   storageType?: 'json' | 'string';
+  legacyKey?: string;
   serializer?: (value: T) => unknown;
   deserializer?: (stored: unknown) => T;
 }
@@ -118,7 +132,11 @@ export function persistedWritable<T>(
   defaultValue: T,
   options: PersistOptions<T> = {},
 ): Writable<T> {
-  const { storageType = 'json', serializer, deserializer } = options;
+  const { storageType = 'json', legacyKey, serializer, deserializer } = options;
+
+  if (legacyKey) {
+    ls.migrateKey(legacyKey, key);
+  }
 
   let initialValue = defaultValue;
   if (storageType === 'string') {

@@ -12,15 +12,20 @@
   import Icon from '../primitives/Icon.svelte';
   import EmptyState from '../primitives/EmptyState.svelte';
 
+  const BANNER_DISMISSED_KEY = 'cookpot-planner-banner-dismissed';
+  const LEGACY_BANNER_DISMISSED_KEY = 'noonarby-planner-banner-dismissed';
+
+  ls.migrateKey(LEGACY_BANNER_DISMISSED_KEY, BANNER_DISMISSED_KEY);
+
   let hasHydrated = $state(false);
   let isFiltersOpen = $state(false);
   let displayCount = $state(24);
-  let bannerDismissed = $state(ls.getString('noonarby-planner-banner-dismissed') === 'true');
+  let bannerDismissed = $state(ls.getString(BANNER_DISMISSED_KEY) === 'true');
   let showPlannerBanner = $derived.by(() => {
     if ($plannerStore.plan.length > 0) {
       return false;
     }
-    const isDismissedInStorage = ls.getString('noonarby-planner-banner-dismissed') === 'true';
+    const isDismissedInStorage = ls.getString(BANNER_DISMISSED_KEY) === 'true';
     if (!isDismissedInStorage && bannerDismissed) {
       bannerDismissed = false;
     }
@@ -29,7 +34,7 @@
 
   function dismissPlannerBanner() {
     bannerDismissed = true;
-    ls.setString('noonarby-planner-banner-dismissed', 'true');
+    ls.setString(BANNER_DISMISSED_KEY, 'true');
   }
 
   async function handleGeneratePlan() {

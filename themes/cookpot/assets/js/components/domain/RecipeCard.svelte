@@ -4,6 +4,7 @@
   import { plannerStore } from '../../stores/planner';
   import { favoritesStore } from '../../stores/favorites';
   import { formatItemQuantity, formatAbbreviatedTime } from '../../units';
+  import { getDefaultRecipeSource } from '../../utils/siteConfig';
   import ServingsPicker from './ServingsPicker.svelte';
   import Icon from '../primitives/Icon.svelte';
 
@@ -229,7 +230,7 @@
             {/if}
             <div class="recipe-meta-item recipe-source">
               <Icon name="user" size={14} strokeWidth={2.5} class="source-icon" />
-              <span>{rec?.recipeSource || 'Noonarby'}</span>
+              <span>{rec?.recipeSource || getDefaultRecipeSource()}</span>
             </div>
           </div>
           {#if rec?.tags && rec.tags.length > 0}

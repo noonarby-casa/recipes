@@ -3,7 +3,8 @@ import type { FontSizeOption, SettingsState } from '../types';
 import { persistedWritable } from '../utils/storage';
 import { formatIsoDate, getMondayOfWeek } from '../utils/dates';
 
-const SETTINGS_KEY = 'noonarby-meal-plan-settings';
+const SETTINGS_KEY = 'cookpot-meal-plan-settings';
+const LEGACY_SETTINGS_KEY = 'noonarby-meal-plan-settings';
 const FONT_SIZE_KEY = 'recipe-instructions-font-size';
 const TIMER_MUTED_KEY = 'timer-sound-muted';
 
@@ -18,6 +19,7 @@ export const settingsStore = persistedWritable<SettingsState>(
   SETTINGS_KEY,
   defaultSettings,
   {
+    legacyKey: LEGACY_SETTINGS_KEY,
     deserializer: (raw) => {
       const parsed = raw as {
         workWeekOnly?: unknown;

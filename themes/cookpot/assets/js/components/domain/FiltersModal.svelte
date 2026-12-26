@@ -3,6 +3,7 @@
   import { filtersStore, calculateTagTallies, calculateSourceTallies } from '../../stores/filters';
   import { favoritesStore } from '../../stores/favorites';
   import { scrollable } from '../../actions/scrollable';
+  import { getDefaultRecipeSource } from '../../utils/siteConfig';
   import Modal from '../primitives/Modal.svelte';
 
   interface Props {
@@ -20,7 +21,9 @@
     Array.from(new Set(recipes.flatMap((r) => r.tags || []))).sort()
   );
   let uniqueSources = $derived(
-    Array.from(new Set(recipes.map((r) => r.recipeSource || 'Noonarby'))).sort()
+    Array.from(
+      new Set(recipes.map((r) => r.recipeSource || getDefaultRecipeSource())),
+    ).sort()
   );
 
   let tagTallies = $derived(

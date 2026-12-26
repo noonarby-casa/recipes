@@ -10,9 +10,11 @@ import {
 } from '../data/store-sections';
 import { ls } from '../utils/storage';
 
-const CHECKED_STORAGE_KEY = 'noonarby-shopping-checked-items-v3';
+const CHECKED_STORAGE_KEY = 'cookpot-shopping-checked-items-v3';
+const LEGACY_CHECKED_STORAGE_KEY = 'noonarby-shopping-checked-items-v3';
 
 function loadCheckedStates(): Record<string, boolean> {
+  ls.migrateKey(LEGACY_CHECKED_STORAGE_KEY, CHECKED_STORAGE_KEY);
   return ls.getJson<Record<string, boolean>>(CHECKED_STORAGE_KEY) ?? {};
 }
 
@@ -85,9 +87,11 @@ export const shoppingCheckedStore = {
   },
 };
 
-const ALT_SELECTIONS_STORAGE_KEY = 'noonarby-shopping-alt-selections-v1';
+const ALT_SELECTIONS_STORAGE_KEY = 'cookpot-shopping-alt-selections-v1';
+const LEGACY_ALT_SELECTIONS_STORAGE_KEY = 'noonarby-shopping-alt-selections-v1';
 
 function loadAltSelections(): Record<string, string> {
+  ls.migrateKey(LEGACY_ALT_SELECTIONS_STORAGE_KEY, ALT_SELECTIONS_STORAGE_KEY);
   return ls.getJson<Record<string, string>>(ALT_SELECTIONS_STORAGE_KEY) ?? {};
 }
 

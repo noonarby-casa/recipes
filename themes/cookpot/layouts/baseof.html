@@ -2,6 +2,8 @@
 <html
   lang="{{ or site.Language.Locale }}"
   dir="{{ or site.Language.Direction `ltr` }}"
+  data-default-recipe-source="{{ site.Params.defaultRecipeSource | default `Homemade` }}"
+  data-default-store-layout="{{ site.Params.defaultStoreLayout | default `standard` }}"
 >
   <head>
     {{ partial "head.html" . }}
