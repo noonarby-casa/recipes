@@ -5405,6 +5405,49 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       category: 'fresh-produce',
     },
   },
+  {
+    input: {
+      item: 'margarine',
+      qty: 0.5,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'margarine',
+      qty: 0.5,
+      unit: 'cup',
+      category: 'butter-cheese',
+    },
+  },
+  {
+    input: {
+      item: 'cocoa powder',
+      qty: 0.5,
+      unit: 'cup',
+    },
+    expectedList: 'staple',
+    expectedItem: {
+      item: 'cocoa powder',
+      qty: 0.5,
+      unit: 'cup',
+      category: 'baking',
+      staple: 'in-pantry',
+    },
+  },
+  {
+    input: {
+      item: 'crème de menthe',
+      qty: 0.333,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'crème de menthe',
+      qty: 0.333,
+      unit: 'cup',
+      category: 'beverages',
+    },
+  },
 ];
 
 function getAllIngredientsFromContent(): string[] {

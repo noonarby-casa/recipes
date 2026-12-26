@@ -4164,5 +4164,21 @@
         "factor": 0.1111
       }
     }
+  },
+  {
+    "canonicalName": "margarine",
+    "category": "butter-cheese",
+    "items": ["margarine"]
+  },
+  {
+    "canonicalName": "cocoa powder",
+    "category": "baking",
+    "staple": true,
+    "items": ["cocoa powder", "unsweetened cocoa powder", "cocoa"]
+  },
+  {
+    "canonicalName": "crème de menthe",
+    "category": "beverages",
+    "items": ["crème de menthe", "creme de menthe"]
   }
 ]
