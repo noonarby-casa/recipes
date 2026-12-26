@@ -1,102 +1,117 @@
 ---
 name: create-recipe
-description: Step-by-step instructions for creating a new recipe in Noonarby Casa Recipes, including leaf bundle setup, front matter schema, shortcodes, and verification.
+description: >-
+  Use when adding a new recipe, importing a recipe from a URL, text, or image,
+  or modifying an existing recipe in Noonarby Casa Recipes. Covers source
+  ingestion, leaf bundle setup, front matter schema, shortcodes, shopping-list
+  data rules, and CI verification.
 ---
 
-# Creating a New Recipe in Noonarby Casa Recipes
+# Creating or Updating Recipes in Noonarby Casa Recipes
 
-This skill guides you through adding a new recipe leaf bundle to the Hugo website.
+Follow this workflow to add, import, or edit recipe leaf bundles under
+[content/](../../../content/).
 
-## 📁 1. Leaf Bundle Structure
+- **Detailed Ingredient & Shortcode Rules:** Load
+  [references/ingredient-schema.md](./references/ingredient-schema.md) when
+  authoring complex `alt` blocks, edge-case quantities, or resolving validation
+  errors.
+- **Shopping Data & Unit Tests:** Load
+  [references/shopping-data.md](./references/shopping-data.md) whenever a
+  recipe introduces an unmapped ingredient, new alias, or store package size.
 
-Each recipe is stored inside `content/` as a Hugo leaf bundle:
+## 1. Ingesting Source Material
 
-- **Directory Path:** `content/<recipe-slug>/`
-- **File Name:** `index.md` (e.g. `content/burst-cherry-tomato-orzotto/index.md`)
-- **Featured Image:** If a recipe cover image is provided or generated, save it as `featured-image.webp`. Do NOT create `.jpg` files or dummy/broken placeholder image files.
+- Extract only the recipe itself—strip blog stories, ads, affiliate blurbs, and
+  external links.
+- Rewrite instructions concisely using clear numbered steps with inline
+  `{{< qty >}}` and `{{< timer >}}` shortcodes.
+- Normalize measurements to US units defined in `UNIT_DEFINITIONS`
+  ([constants.ts](../../../themes/cookpot/assets/js/constants.ts)).
+- Infer reasonable `servings` and `times` when omitted but obvious; only ask
+  the user when core ingredients, quantities, or steps are genuinely ambiguous.
+- **When editing an existing recipe:** preserve its existing `slug`, `shortId`,
+  `date`, and `featured-image.webp` unless the user asks to change them.
 
-## 📝 2. TOML Front Matter Schema
+## 2. Leaf Bundle & Image Policy
 
-Every recipe must start with a TOML block. Refer to [archetypes/default.md](../../../themes/cookpot/archetypes/default.md) for the base schema.
+- **Path:** `content/<recipe-slug>/index.md` (lowercase hyphenated slug).
+- **Featured Image Policy (Strict):**
+  - **NEVER fetch or download images from external URLs**, even when the recipe
+    is provided as a URL.
+  - **NEVER generate `featured-image.webp`** unless the user explicitly asks
+    for one.
+  - Only save `featured-image.webp` if the user directly supplies a local image
+    file (or explicitly requests generation). Otherwise omit it—cards fall back
+    to `/icon-600.png` and recipe pages cleanly omit the thumbnail.
+  - Never create `.jpg` files or dummy/placeholder images.
+
+## 3. TOML Front Matter & Instructions
+
+Get the local ISO 8601 timestamp and check existing `shortId` values first:
+
+```bash
+date --iso-8601=seconds
+grep -RE "shortId =" content/
+```
+
+Use [default.md](../../../themes/cookpot/archetypes/default.md) as the base,
+**omitting `draft = true`** so the recipe publishes:
 
 ```toml
 +++
 title = "Recipe Title in Title Case"
-date = YYYY-MM-DDTHH:MM:SS-04:00 # Current local timestamp with timezone offset
+date = 2026-01-01T12:00:00-05:00
 slug = "recipe-slug-in-lowercase"
-shortId = "clc" # Unique 2-6 letter lowercase alphabetic ID
+shortId = "abc"
 servings = 4
 times = [
   { time = "15 min", step = "prep" },
   { time = "30 min", step = "cook" }
 ]
-recipeSource = "Noonarbys" # Default: "Noonarbys"
-tags = ["chicken", "grill", "dinner"]
+recipeSource = "Noonarbys"
+tags = ["dinner", "chicken"]
 
 ingredients = [
-  { category = "Main Section", items = [
-    { qty = 2.25, unit = "pound", item = "chicken thigh", desc = "skin-on", prep = "deboned" }
-  ] },
-  { category = "Marinade", items = [
-    { qty = 0.5, unit = "cup", item = "lime juice", desc = "fresh" },
-    { qty = 4, unit = "clove", item = "garlic", prep = "finely chopped" },
-    { item = "cilantro", desc = "fresh", prep = "chopped", optional = true }
+  { category = "Main", items = [
+    { qty = 1.5, unit = "pound", item = "chicken thigh", desc = "skin-on", prep = "deboned" },
+    { item = "kosher salt" }
   ] }
 ]
 +++
 ```
 
-### Property Rules & Guidelines:
+Key rules (see [references/ingredient-schema.md](./references/ingredient-schema.md)
+for full linter constraints):
 
-1. **`shortId`:** Must be **2 to 6 lowercase letters only**. Verify uniqueness across [content/](../../../content/) using: `grep -RE "shortId =" content/`
-2. **`tags`:** Include at least one primary category (`"breakfast"`, `"lunch"`, `"dinner"`, `"dessert"`, `"vegetarian"`, `"vegan"`) plus specific descriptive tags.
-3. **`ingredients`:** Mapped to `IngredientInput` in [types.ts](../../../themes/cookpot/assets/js/types.ts).
-   - `qty`: Numerical amount or tuple range `[min, max]` (e.g. `qty = [2, 3]`). Range bounds must be positive numbers with `min < max`.
-   - `unit`: Standard unit from `UNIT_DEFINITIONS` in [constants.ts](../../../themes/cookpot/assets/js/constants.ts) (`"pound"`, `"cup"`, `"clove"`, `"can"`, etc.). Must be **entirely lowercase** and in **singular form** (e.g., `"cup"` not `"cups"`).
-   - `item`: Use standard names in **singular form** (e.g. `"garlic"`, `"egg"`, `"grape tomato"`). The client engine handles pluralization dynamically on display.
-     - **Constraint:** `item` names must NOT contain `"or"` or parentheses `()` (use `alt` for substitutes or secondary measurements).
-   - `desc` / `prep`:
-     - `desc`: Descriptive adjectives (e.g. `"fresh"`, `"skin-on"`, `"low-sodium"`).
-     - `prep`: Preparation actions (e.g. `"finely chopped"`, `"minced"`).
-     - **Constraint:** The term `"divided"` is a preparation term and must be placed in `prep`, never `desc`.
-     - **Constraint:** Do not use the word `"about"` in string fields; use `alt` with `qty`/`unit` or ranges instead.
-   - `optional`: (Optional) Set to `true` for optional garnishes, toppings, or seasonings (e.g. `optional = true`).
-   - `alt`: (Optional) Alternative item or measurement mapped to `IngredientInputAlt` in [types.ts](../../../themes/cookpot/assets/js/types.ts):
-     - Alternative item: `alt = { item = "chicken broth" }`
-     - Secondary measurement: `alt = { qty = 1, unit = "tablespoon" }`
-     - Per-package size: `alt = { qty = 3, unit = "ounce", each = true }`
-     - **Constraints:** Cannot be empty; `alt.item` cannot resolve to the same canonical item as `item`; `alt.unit` cannot match the main `unit` (use range `qty = [min, max]` instead).
-   - **No Duplicate Items:** Do not include duplicate items within the same category section (combine quantities instead).
+- **`shortId`:** Unique 2–6 lowercase letters only (`^[a-z]{2,6}$`).
+- **`recipeSource`:** Always default to `"Noonarbys"` unless the user names a
+  contributing person/family (e.g., `"Rickarbys"`, `"Carly Rickarby"`). Never
+  use external website or blog names.
+- **`tags`:** Include at least one primary tag (`"breakfast"`, `"lunch"`,
+  `"dinner"`, `"dessert"`, `"vegetarian"`, `"vegan"`) plus descriptive tags.
+- **`ingredients`:** Lowercase singular `unit` and singular `item`; omit unused
+  fields rather than setting `""`; omit `qty` for "to taste" items; use `alt`
+  for substitutes or secondary measurements.
+- **`## Instructions`:** Use the exact heading `## Instructions` (stripped by
+  `single.html`), reference every ingredient `item` (or `alt.item`) in the
+  steps, and wrap inline amounts in `{{< qty "1/2 cup" >}}` and durations in
+  `{{< timer "5-7 minutes" >}}`.
 
-## ✍️ 3. Instructions & Shortcodes
+## 4. Verification Checklist
 
-Under the TOML block, add a `## Instructions` section using custom shortcodes:
-
-- **MANDATORY Ingredient References:** Every ingredient `item` (or its `alt.item`) in the front matter **must be referenced by name in `## Instructions`**. The pipeline linter checks this and will fail if an ingredient is omitted.
-- **Ingredient Quantities:** `{{< qty "1/2 cup" >}}` or `{{< qty "2" >}} lemons` (wrap only the number for unsupported units).
-- **Interactive Timers:** `{{< timer "5-7 minutes" >}}` or `{{< timer "30 seconds" >}}`.
-
-## 🧪 4. Verification Checklist
-
-Before completing recipe creation, perform the following verification steps:
-
-1. **Ingredient Classification & Rules:**
-   - Every ingredient must be classified by an item rule in [item-rules.json](../../../themes/cookpot/assets/data/item-rules.json).
-   - If introducing a new ingredient, add an entry to [item-rules.json](../../../themes/cookpot/assets/data/item-rules.json) with `canonicalName`, `category`, and `items` (singular, plural, and aliases).
-   - If adding new category keywords, update [category-keywords.json](../../../themes/cookpot/assets/data/category-keywords.json) ensuring no duplicate keywords across categories.
-2. **Unit Tests:**
-   - Add test cases for any new ingredients to `INGREDIENT_TEST_CASES` in [conversions.test.ts](../../../themes/cookpot/assets/js/pipelines/conversions.test.ts).
-   - Ensure every recipe ingredient is covered by at least one test case.
-   - Ensure every rule in `ITEM_RULES` is exercised by at least one test case.
-   - Ensure all units are registered in `UNIT_DEFINITIONS` in [constants.ts](../../../themes/cookpot/assets/js/constants.ts).
-3. **Fast Pipeline Check:** Run targeted unit tests to verify ingredient validation, store layout sizing, and conversions:
+1. **Fast pipeline & schema check:**
    ```bash
    pnpm exec vitest run themes/cookpot/assets/js/pipelines/rules.test.ts themes/cookpot/assets/js/pipelines/conversions.test.ts
    ```
-4. **CI Pipeline:** Run `pnpm run ci` to check types, linting, formatting, CSS selector uniqueness, and unit tests (use `pnpm fix` if needed).
-5. **Hugo Build:** Run `hugo --minify` to verify index generation and build success.
+   If unmapped ingredients or missing test coverage are reported, follow
+   [references/shopping-data.md](./references/shopping-data.md).
+2. **Full CI check:** Run `pnpm run ci` (run `pnpm fix` if formatting or lint
+   fails).
+3. **Hugo build & `shortId` validation:** Run `hugo --minify` (validates
+   `shortId` presence, format, and uniqueness via `index.json`).
 
-## 🔱 5. Version Control Protocol (`jj`)
+## 5. Version Control (`jj`)
 
-Refer to the global `jj` skill. Always describe the target commit and squash changes:
-`jj describe -m "Add recipe: <Recipe Name>"` -> `jj new` -> edit/test -> `jj squash --use-destination-message`.
+Follow the global `jj` skill workflow and use the commit message format
+`"Add recipe: <Recipe Name>"` (or `"Update recipe: <Recipe Name>"` for edits).
