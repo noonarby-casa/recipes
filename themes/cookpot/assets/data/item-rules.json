@@ -4075,5 +4075,94 @@
     "canonicalName": "everything bagel seasoning",
     "category": "spices-seasonings",
     "items": ["everything bagel seasoning"]
+  },
+  {
+    "canonicalName": "chipotle chili powder",
+    "category": "spices-seasonings",
+    "staple": true,
+    "items": ["chipotle chili powder"]
+  },
+  {
+    "canonicalName": "chili flake",
+    "category": "spices-seasonings",
+    "staple": true,
+    "pluralByDefault": true,
+    "items": [
+      {
+        "singular": "chili flake",
+        "plural": "chili flakes"
+      }
+    ]
+  },
+  {
+    "canonicalName": "mixed greens",
+    "category": "fresh-produce",
+    "items": ["mixed greens", "spring mix"]
+  },
+  {
+    "canonicalName": "frisée",
+    "category": "fresh-produce",
+    "items": ["frisée", "frisee"]
+  },
+  {
+    "canonicalName": "pear",
+    "category": "fresh-produce",
+    "items": [
+      {
+        "singular": "pear",
+        "plural": "pears"
+      }
+    ]
+  },
+  {
+    "canonicalName": "pomegranate aril",
+    "category": "fresh-produce",
+    "pluralByDefault": true,
+    "items": [
+      {
+        "singular": "pomegranate aril",
+        "plural": "pomegranate arils",
+        "aliases": ["pomegranate seed", "pomegranate seeds"]
+      }
+    ]
+  },
+  {
+    "canonicalName": "blue cheese",
+    "category": "butter-cheese",
+    "items": ["blue cheese"]
+  },
+  {
+    "canonicalName": "fig preserves",
+    "category": "condiments",
+    "items": ["fig preserves", "fig preserve", "fig jam"]
+  },
+  {
+    "canonicalName": "orange",
+    "category": "fresh-produce",
+    "items": [
+      {
+        "singular": "orange",
+        "plural": "oranges",
+        "aliases": ["orange zest"]
+      }
+    ],
+    "unitEquivalences": {
+      "tablespoon": {
+        "base": "orange",
+        "factor": 0.3333
+      },
+      "tbsp": {
+        "base": "orange",
+        "factor": 0.3333
+      },
+      "teaspoon": {
+        "base": "orange",
+        "factor": 0.1111
+      },
+      "tsp": {
+        "base": "orange",
+        "factor": 0.1111
+      }
+    }
   }
 ]

@@ -5282,6 +5282,129 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       category: 'fresh-produce',
     },
   },
+  {
+    input: {
+      item: 'chipotle chili powder',
+      qty: 0.25,
+      unit: 'teaspoon',
+    },
+    expectedList: 'staple',
+    expectedItem: {
+      item: 'chipotle chili powder',
+      qty: null,
+      unit: '',
+      category: 'spices-seasonings',
+    },
+  },
+  {
+    input: {
+      item: 'chili flake',
+    },
+    expectedList: 'staple',
+    expectedItem: {
+      item: 'chili flake',
+      qty: null,
+      unit: '',
+      category: 'spices-seasonings',
+    },
+  },
+  {
+    input: {
+      item: 'mixed greens',
+      qty: 6,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'mixed greens',
+      qty: 6,
+      unit: 'cup',
+      category: 'fresh-produce',
+    },
+  },
+  {
+    input: {
+      item: 'frisée',
+      qty: 2,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'frisée',
+      qty: 2,
+      unit: 'cup',
+      category: 'fresh-produce',
+    },
+  },
+  {
+    input: {
+      item: 'pear',
+      qty: 2,
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'pear',
+      qty: 2,
+      unit: '',
+      category: 'fresh-produce',
+    },
+  },
+  {
+    input: {
+      item: 'pomegranate aril',
+      qty: 2,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'pomegranate aril',
+      qty: 2,
+      unit: 'cup',
+      category: 'fresh-produce',
+    },
+  },
+  {
+    input: {
+      item: 'blue cheese',
+      qty: 1,
+      unit: 'cup',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'blue cheese',
+      qty: 1,
+      unit: 'cup',
+      category: 'butter-cheese',
+    },
+  },
+  {
+    input: {
+      item: 'fig preserves',
+      qty: 1,
+      unit: 'tablespoon',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'fig preserves',
+      qty: 1,
+      unit: 'tablespoon',
+      category: 'condiments',
+    },
+  },
+  {
+    input: {
+      item: 'orange zest',
+      qty: 2,
+      unit: 'teaspoon',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'orange',
+      qty: 1,
+      unit: 'orange',
+      category: 'fresh-produce',
+    },
+  },
 ];
 
 function getAllIngredientsFromContent(): string[] {
