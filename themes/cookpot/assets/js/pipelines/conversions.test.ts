@@ -5224,6 +5224,64 @@ const INGREDIENT_TEST_CASES: IngredientTestCase[] = [
       category: 'pasta-grains',
     },
   },
+  {
+    input: {
+      item: 'bow tie pasta',
+      qty: 1,
+      unit: 'pound',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'bow tie pasta',
+      qty: 1,
+      unit: 'box (16 oz)',
+      category: 'pasta-grains',
+    },
+  },
+  {
+    input: {
+      item: 'artichoke heart',
+      qty: 1,
+      unit: 'jar',
+      alt: { qty: 12, unit: 'ounce', each: true },
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'artichoke heart',
+      qty: 1,
+      unit: 'jar (12 oz)',
+      category: 'canned-other',
+    },
+  },
+  {
+    input: {
+      item: 'sun-dried tomato',
+      qty: 1,
+      unit: 'jar',
+      alt: { qty: 8.5, unit: 'ounce', each: true },
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'sun-dried tomato',
+      qty: 1,
+      unit: 'jar (8.5 oz)',
+      category: 'canned-other',
+    },
+  },
+  {
+    input: {
+      item: 'baby kale',
+      qty: 5,
+      unit: 'ounce',
+    },
+    expectedList: 'buy',
+    expectedItem: {
+      item: 'baby kale',
+      qty: 1,
+      unit: 'package (5 oz)',
+      category: 'fresh-produce',
+    },
+  },
 ];
 
 function getAllIngredientsFromContent(): string[] {

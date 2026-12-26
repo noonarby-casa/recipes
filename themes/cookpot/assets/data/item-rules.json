@@ -737,6 +737,25 @@
     }
   },
   {
+    "canonicalName": "farfalle",
+    "category": "pasta-grains",
+    "items": ["farfalle", "farfalle pasta", "bow tie pasta", "bowtie pasta"],
+    "unitEquivalences": {
+      "box (16 oz)": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "pound": {
+        "base": "ounce",
+        "factor": 16
+      },
+      "lb": {
+        "base": "ounce",
+        "factor": 16
+      }
+    }
+  },
+  {
     "canonicalName": "lasagna noodles",
     "category": "pasta-grains",
     "items": [
@@ -1283,6 +1302,49 @@
     }
   },
   {
+    "canonicalName": "artichoke heart",
+    "category": "canned-other",
+    "pluralByDefault": true,
+    "items": [
+      {
+        "singular": "artichoke heart",
+        "plural": "artichoke hearts",
+        "aliases": ["marinated artichoke heart", "marinated artichoke hearts"]
+      }
+    ],
+    "unitEquivalences": {
+      "jar (12 oz)": {
+        "base": "ounce",
+        "factor": 12
+      },
+      "jar": {
+        "base": "ounce",
+        "factor": 12
+      }
+    }
+  },
+  {
+    "canonicalName": "sun-dried tomato",
+    "category": "canned-other",
+    "pluralByDefault": true,
+    "items": [
+      {
+        "singular": "sun-dried tomato",
+        "plural": "sun-dried tomatoes"
+      }
+    ],
+    "unitEquivalences": {
+      "jar (8.5 oz)": {
+        "base": "ounce",
+        "factor": 8.5
+      },
+      "jar": {
+        "base": "ounce",
+        "factor": 8.5
+      }
+    }
+  },
+  {
     "canonicalName": "potato gnocchi",
     "category": "pasta-grains",
     "items": ["potato gnocchi", "gnocchi"],
@@ -1494,7 +1556,7 @@
   {
     "canonicalName": "kale",
     "category": "fresh-produce",
-    "items": ["kale"],
+    "items": ["kale", "baby kale"],
     "unitEquivalences": {
       "5-oz package": {
         "base": "ounce",

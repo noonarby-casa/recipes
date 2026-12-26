@@ -83,6 +83,7 @@
   "linguine": [[1, "box (16 oz)"]],
   "rigatoni": [[1, "box (16 oz)"]],
   "cavatappi": [[1, "box (16 oz)"]],
+  "farfalle": [[1, "box (16 oz)"]],
   "lasagna noodles": [[1, "box (16 oz)"]],
   "egg noodles": [[1, "bag (12 oz)"]],
   "ramen noodles": [[1, "package"]],
@@ -147,6 +148,8 @@
     [1, "can (28 oz)"]
   ],
   "roasted red pepper": [[1, "jar (8 oz)"]],
+  "artichoke heart": [[1, "jar (12 oz)"]],
+  "sun-dried tomato": [[1, "jar (8.5 oz)"]],
   "bacon": [[1, "package (16 oz)"]],
   "italian sausage": [[1, "package (19 oz)"]],
   "breakfast sausage": [[1, "package (12 oz)"]],
