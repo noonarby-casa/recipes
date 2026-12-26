@@ -245,6 +245,14 @@ function buildLedgerFromPlan(
   return updatedLedger;
 }
 
+export function getPlanForWindow(
+  startDateStr: string,
+  durationDays: number,
+): PlannedItem[] {
+  const ledger = getCalendarLedgerFromStorage();
+  return getPlanFromLedger(ledger, startDateStr, durationDays);
+}
+
 export function getLocalPlanFromStorage(): PlannedItem[] {
   const ledger = getCalendarLedgerFromStorage();
   const settings = get(settingsStore);
@@ -267,7 +275,6 @@ const initialState: PlannerState = {
   sharedPlan: [],
   hasConflict: false,
   isPreviewing: false,
-  previewMode: 'local',
   lastRemovedRecipe: null,
   lastRemovedIndex: null,
 };
@@ -501,111 +508,73 @@ export const plannerStore = {
     });
   },
 
-  setConflict(sharedPlan: PlannedItem[], localPlan: PlannedItem[]) {
+  setPendingImport(isPending: boolean) {
     store.update((state) => ({
       ...state,
-      sharedPlan,
-      localPlan,
-      plan: sharedPlan,
-      hasConflict: true,
-      isPreviewing: true,
-      previewMode: 'shared',
+      hasConflict: isPending,
+      isPreviewing: isPending,
     }));
   },
 
-  showSharedPreview() {
+  applyImportedPlan(
+    targetStartDate: string,
+    targetDurationDays: number,
+    incomingPlan: PlannedItem[],
+    mode: 'replace' | 'merge',
+  ) {
+    const baseLedger = getCalendarLedgerFromStorage();
+    const existingLocal = getPlanFromLedger(
+      baseLedger,
+      targetStartDate,
+      targetDurationDays,
+    );
+
+    const nextPlan: PlannedItem[] =
+      mode === 'merge'
+        ? [
+            ...existingLocal,
+            ...incomingPlan.map((item) => ({
+              ...item,
+              instanceId: generateInstanceId(),
+            })),
+          ]
+        : incomingPlan.map((item) => ({
+            ...item,
+            instanceId: generateInstanceId(),
+          }));
+
+    const updatedLedger = buildLedgerFromPlan(
+      baseLedger,
+      targetStartDate,
+      targetDurationDays,
+      nextPlan,
+    );
+    saveLedgerToStorage(updatedLedger);
+
+    settingsStore.update((s) => ({
+      ...s,
+      startDate: targetStartDate,
+      durationDays: targetDurationDays,
+      workWeekOnly: targetDurationDays === 5,
+    }));
+
     store.update((state) => ({
       ...state,
-      plan: state.sharedPlan,
-      previewMode: 'shared',
+      plan: nextPlan,
+      localPlan: nextPlan,
+      sharedPlan: [],
+      hasConflict: false,
+      isPreviewing: false,
     }));
   },
 
-  showLocalPreview() {
+  dismissPendingImport() {
     store.update((state) => ({
       ...state,
-      plan: state.localPlan,
-      previewMode: 'local',
+      sharedPlan: [],
+      hasConflict: false,
+      isPreviewing: false,
     }));
-  },
-
-  keepLocal() {
-    store.update((state) => {
-      const settings = get(settingsStore);
-      const startDate = settings.startDate || formatIsoDate(getMondayOfWeek());
-      const durationDays = settings.durationDays || 5;
-
-      const baseLedger = getCalendarLedgerFromStorage();
-      const updatedLedger = buildLedgerFromPlan(
-        baseLedger,
-        startDate,
-        durationDays,
-        state.localPlan,
-      );
-      saveLedgerToStorage(updatedLedger);
-
-      return {
-        ...state,
-        plan: state.localPlan,
-        hasConflict: false,
-        isPreviewing: false,
-      };
-    });
-  },
-
-  loadShared() {
-    store.update((state) => {
-      const settings = get(settingsStore);
-      const startDate = settings.startDate || formatIsoDate(getMondayOfWeek());
-      const durationDays = settings.durationDays || 5;
-
-      const baseLedger = getCalendarLedgerFromStorage();
-      const updatedLedger = buildLedgerFromPlan(
-        baseLedger,
-        startDate,
-        durationDays,
-        state.sharedPlan,
-      );
-      saveLedgerToStorage(updatedLedger);
-
-      return {
-        ...state,
-        plan: state.sharedPlan,
-        localPlan: state.sharedPlan,
-        hasConflict: false,
-        isPreviewing: false,
-      };
-    });
-  },
-
-  mergePlan() {
-    store.update((state) => {
-      const merged = [...state.localPlan];
-      state.sharedPlan.forEach((item) => {
-        merged.push({ ...item, instanceId: generateInstanceId() });
-      });
-
-      const settings = get(settingsStore);
-      const startDate = settings.startDate || formatIsoDate(getMondayOfWeek());
-      const durationDays = settings.durationDays || 5;
-
-      const baseLedger = getCalendarLedgerFromStorage();
-      const updatedLedger = buildLedgerFromPlan(
-        baseLedger,
-        startDate,
-        durationDays,
-        merged,
-      );
-      saveLedgerToStorage(updatedLedger);
-
-      return {
-        ...state,
-        plan: merged,
-        localPlan: merged,
-        hasConflict: false,
-        isPreviewing: false,
-      };
-    });
   },
 
   generateDinnerPlan(): boolean {

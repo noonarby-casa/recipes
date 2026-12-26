@@ -32,11 +32,6 @@
     min-height: 0;
   }
 
-  #plan-conflict-banner {
-    grid-area: banner;
-    margin-bottom: 0;
-  }
-
   .planner-unified-toolbar {
     grid-area: toolbar;
   }
@@ -140,7 +135,6 @@
 
   header,
   footer,
-  #plan-conflict-banner,
   .planner-mode-header,
   .planner-unified-toolbar,
   .planner-tags-section,

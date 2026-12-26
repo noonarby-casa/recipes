@@ -39,6 +39,7 @@
     onGenerateDinnerPlan?: () => void;
     onClearPlan?: () => void;
     onSharePlan?: () => void;
+    onImportPlan?: () => void;
     onExportList?: () => void;
     onCopyMenu?: () => void;
     onResetCheckboxes?: () => void;
@@ -71,6 +72,7 @@
     onGenerateDinnerPlan,
     onClearPlan,
     onSharePlan,
+    onImportPlan,
     onExportList,
     onCopyMenu,
     onResetCheckboxes,
@@ -232,6 +234,14 @@
   >
     <div class="toolbar-spacer"></div>
     <div class="planner-top-actions">
+      <button
+        type="button"
+        id="btn-import-plan"
+        class="btn btn-secondary"
+        onclick={() => onImportPlan?.()}
+      >
+        Import Plan
+      </button>
       <button
         type="button"
         id="btn-share-plan"

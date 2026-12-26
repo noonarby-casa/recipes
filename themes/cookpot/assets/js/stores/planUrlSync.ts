@@ -166,6 +166,77 @@ export const planUrlQueryString = derived(
   },
 );
 
+const PLAN_PARAM_KEYS = [
+  'p',
+  'd',
+  'w',
+  'week',
+  'x',
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+  'sun',
+  'supplemental',
+];
+
+function hasRecognizedPlanParams(queryStr: string): boolean {
+  const params = new URLSearchParams(queryStr);
+  return PLAN_PARAM_KEYS.some((key) => params.has(key));
+}
+
+/**
+ * Extracts a meal-plan query string from a full URL, a bare query string,
+ * or a URL embedded inside pasted chat text. Returns null if no plan params exist.
+ */
+export function extractPlanQueryString(rawInput: string): string | null {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  // 1. Scan for any embedded http(s):// URLs (e.g. pasted chat messages)
+  const urlMatches = trimmed.match(/https?:\/\/[^\s<>]+/gi);
+  if (urlMatches) {
+    for (const candidate of urlMatches) {
+      const cleaned = candidate.replace(/[.,!?;:)\]}"']+$/, '');
+      try {
+        const parsed = new URL(cleaned);
+        const query = parsed.search.replace(/^\?/, '');
+        if (query && hasRecognizedPlanParams(query)) {
+          return query;
+        }
+      } catch {
+        // Ignore malformed URL candidate and continue
+      }
+    }
+  }
+
+  // 2. Fallback: ?-prefixed or path?query string
+  const qIndex = trimmed.indexOf('?');
+  if (qIndex !== -1) {
+    const query = trimmed
+      .slice(qIndex + 1)
+      .split(/[\s#]/)[0]
+      .replace(/[.,!?;:)\]}"']+$/, '');
+    if (query && hasRecognizedPlanParams(query)) {
+      return query;
+    }
+  }
+
+  // 3. Fallback: bare query string like "p=2.0abc&d=20261228&w=5"
+  if (!/\s/.test(trimmed) && trimmed.includes('=')) {
+    const query = trimmed.split('#')[0];
+    if (hasRecognizedPlanParams(query)) {
+      return query;
+    }
+  }
+
+  return null;
+}
+
 // Perform parsing logic on URL
 export function parsePlanUrlParams(
   recipes: Recipe[],
@@ -177,10 +248,12 @@ export function parsePlanUrlParams(
   workWeekOnly: boolean;
   activeTab: 'edit' | 'view' | 'shop' | 'history';
   hasValidParams: boolean;
+  unresolvedCount: number;
 } {
   const params = new URLSearchParams(searchString);
   let hasValidParams = false;
-  const newPlan: PlannedItem[] = [];
+  let unresolvedCount = 0;
+  const rawPlan: (PlannedItem | null)[] = [];
 
   // Parse start date d=YYYYMMDD
   let startDate = getMondayOfWeek();
@@ -274,13 +347,19 @@ export function parsePlanUrlParams(
           ? recipes.find((r) => r.permalink === permalink)
           : undefined;
 
+        if (!isCustomCode && recipes.length > 0 && !rec) {
+          unresolvedCount += 1;
+          rawPlan.push(null);
+          return;
+        }
+
         const defaultServings = rec ? rec.servings : 4;
         let scale = 1.0;
         if (portions !== null && !isNaN(portions)) {
           scale = portions / defaultServings;
         }
 
-        newPlan.push({
+        rawPlan.push({
           instanceId: generateInstanceId(),
           permalink: permalink || undefined,
           scale,
@@ -317,6 +396,12 @@ export function parsePlanUrlParams(
           ? recipes.find((r) => r.permalink === permalink)
           : undefined;
 
+        if (!isCustomCode && recipes.length > 0 && !rec) {
+          unresolvedCount += 1;
+          rawPlan.push(null);
+          return;
+        }
+
         const defaultServings = rec ? rec.servings : 4;
         let scale = 1.0;
         if (portions !== null && !isNaN(portions)) {
@@ -338,7 +423,7 @@ export function parsePlanUrlParams(
           targetDateStr = formatIsoDate(addDays(startDate, offset));
         }
 
-        newPlan.push({
+        rawPlan.push({
           instanceId: generateInstanceId(),
           permalink: permalink || undefined,
           scale,
@@ -385,6 +470,15 @@ export function parsePlanUrlParams(
           const permalink = isCustomCode
             ? undefined
             : codeToPermalink(code, recipes);
+          const rec = permalink
+            ? recipes.find((r) => r.permalink === permalink)
+            : undefined;
+
+          if (!isCustomCode && recipes.length > 0 && !rec) {
+            unresolvedCount += 1;
+            rawPlan.push(null);
+            return;
+          }
 
           let targetDateStr = 'supplemental';
           if (dayAbbrev !== 'supplemental') {
@@ -392,7 +486,7 @@ export function parsePlanUrlParams(
             targetDateStr = formatIsoDate(addDays(startDate, offset));
           }
 
-          newPlan.push({
+          rawPlan.push({
             instanceId: generateInstanceId(),
             permalink: permalink || undefined,
             scale: isNaN(scale) ? 1.0 : scale,
@@ -454,7 +548,7 @@ export function parsePlanUrlParams(
             return;
           }
 
-          const planItem = newPlan[idx];
+          const planItem = rawPlan[idx];
           if (!planItem) {
             return;
           }
@@ -516,12 +610,15 @@ export function parsePlanUrlParams(
           ? 'history'
           : 'view';
 
+  const plan = rawPlan.filter((item): item is PlannedItem => item !== null);
+
   return {
-    plan: newPlan,
+    plan,
     startDate: formatIsoDate(startDate),
     durationDays,
     workWeekOnly,
     activeTab,
     hasValidParams,
+    unresolvedCount,
   };
 }

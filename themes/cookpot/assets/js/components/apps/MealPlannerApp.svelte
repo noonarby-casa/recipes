@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { recipesStore } from '../../stores/recipes';
-  import { plannerStore, getLocalPlanFromStorage } from '../../stores/planner';
+  import { plannerStore, getPlanForWindow } from '../../stores/planner';
   import { settingsStore } from '../../stores/settings';
   import { favoritesStore } from '../../stores/favorites';
   import { filtersStore } from '../../stores/filters';
@@ -38,12 +38,17 @@
   import { getCalendarMonthMatrix } from '../../utils/dates';
 
   import ExportModal from '../domain/ExportModal.svelte';
+  import ImportPlanModal, {
+    type ParsedIncomingPlan,
+  } from '../domain/ImportPlanModal.svelte';
   import PantryAuditModal from '../domain/PantryAuditModal.svelte';
   import type { ExportItem } from '../../pipelines/shoppingExportPipeline';
   import { showToast } from '../../stores/toast';
 
   let isFiltersModalOpen = $state(false);
   let isExportModalOpen = $state(false);
+  let isImportModalOpen = $state(false);
+  let pendingUrlImport = $state<ParsedIncomingPlan | null>(null);
   let isStorageModalOpen = $state(false);
   let isPantryAuditOpen = $state(false);
   let activeAddDay = $state<string | null>(null);
@@ -170,38 +175,45 @@
       recipesStore.set(data);
 
       const urlInfo = parsePlanUrlParams(data, window.location.search);
-      const urlPlan = urlInfo.plan;
-      const urlStartDate = urlInfo.startDate;
-      const urlDurationDays = urlInfo.durationDays;
-      const urlWorkWeekOnly = urlInfo.workWeekOnly;
-      const urlActiveTab = urlInfo.activeTab;
+      plannerStore.reloadActivePlan();
 
-      settingsStore.update((s) => ({
-        ...s,
-        startDate: urlStartDate,
-        durationDays: urlDurationDays,
-        workWeekOnly: urlWorkWeekOnly,
-        activeTab: urlActiveTab,
-      }));
+      if (urlInfo.hasValidParams && urlInfo.plan.length > 0) {
+        const existingWindowPlan = getPlanForWindow(
+          urlInfo.startDate,
+          urlInfo.durationDays,
+        );
+        const isIdentical = arePlansEqual(urlInfo.plan, existingWindowPlan);
 
-      const localPlanExists =
-        ls.has('noonarby-calendar-ledger') || ls.has('noonarby-meal-plan');
-      const localPlan = getLocalPlanFromStorage();
-
-      const hasConflict =
-        urlInfo.hasValidParams &&
-        localPlanExists &&
-        (urlWorkWeekOnly !== $settingsStore.workWeekOnly ||
-          !arePlansEqual(urlPlan, localPlan));
-
-      if (hasConflict) {
-        plannerStore.setConflict(urlPlan, localPlan);
-      } else {
-        if (urlInfo.hasValidParams) {
-          plannerStore.reorderRecipes(urlPlan);
-        } else {
+        if (isIdentical) {
+          settingsStore.update((s) => ({
+            ...s,
+            startDate: urlInfo.startDate,
+            durationDays: urlInfo.durationDays,
+            workWeekOnly: urlInfo.workWeekOnly,
+            activeTab: urlInfo.activeTab,
+          }));
           plannerStore.reloadActivePlan();
+        } else {
+          plannerStore.setPendingImport(true);
+          pendingUrlImport = {
+            plan: urlInfo.plan,
+            startDate: urlInfo.startDate,
+            durationDays: urlInfo.durationDays,
+            workWeekOnly: urlInfo.workWeekOnly,
+            activeTab: urlInfo.activeTab,
+            unresolvedCount: urlInfo.unresolvedCount,
+          };
+          isImportModalOpen = true;
         }
+      } else if (urlInfo.hasValidParams) {
+        settingsStore.update((s) => ({
+          ...s,
+          startDate: urlInfo.startDate,
+          durationDays: urlInfo.durationDays,
+          workWeekOnly: urlInfo.workWeekOnly,
+          activeTab: urlInfo.activeTab,
+        }));
+        plannerStore.reloadActivePlan();
       }
     } catch (e) {
       console.error('Error in onMount initialization:', e);
@@ -318,9 +330,31 @@
     detailsItem = item;
   }
 
-  function sharePlanUrl() {
-    const link = window.location.href;
-    navigator.clipboard.writeText(link).then(() => {
+  async function sharePlanUrl() {
+    const query = $planUrlQueryString;
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const shareUrl = query ? `${baseUrl}?${query}` : window.location.href;
+
+    const isCoarsePointer =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+
+    if (isCoarsePointer && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Meal Plan',
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
       showToast({
         message: 'Plan link copied to clipboard',
         variant: 'success',
@@ -331,6 +365,40 @@
         btn.textContent = 'Link Copied!';
         setTimeout(() => (btn.textContent = orig), 2000);
       }
+    } catch {
+      showToast({
+        message: 'Could not copy plan link to clipboard',
+        variant: 'default',
+      });
+    }
+  }
+
+  function handleOpenImportModal() {
+    pendingUrlImport = null;
+    isImportModalOpen = true;
+  }
+
+  function handleCloseImportModal() {
+    isImportModalOpen = false;
+    pendingUrlImport = null;
+    plannerStore.dismissPendingImport();
+  }
+
+  function handleApplyImportedPlan(
+    startDate: string,
+    durationDays: number,
+    plan: PlannedItem[],
+    mode: 'replace' | 'merge',
+  ) {
+    plannerStore.applyImportedPlan(startDate, durationDays, plan, mode);
+    isImportModalOpen = false;
+    pendingUrlImport = null;
+    showToast({
+      message:
+        mode === 'merge'
+          ? 'Merged shared plan into your schedule'
+          : 'Loaded meal plan',
+      variant: 'success',
     });
   }
 
@@ -396,80 +464,6 @@
   let shoppingCount = $derived($plannerStore.plan.length);
 </script>
 
-<!-- 1. Conflict Banner -->
-{#if $plannerStore.hasConflict}
-  <div id="plan-conflict-banner" class="planner-banner">
-    <div class="banner-compare-group">
-      <span class="banner-text">Viewing shared plan. Compare layouts:</span>
-      <div class="banner-tabs">
-        <button
-          type="button"
-          id="btn-compare-shared"
-          class="banner-tab {$plannerStore.previewMode === 'shared'
-            ? 'active btn-brand'
-            : ''}"
-          onclick={() => {
-            plannerStore.showSharedPreview();
-            const params = new URLSearchParams(window.location.search);
-            const wVal = params.get('w') || params.get('week');
-            settingsStore.update((s) => ({ ...s, workWeekOnly: wVal !== '7' }));
-          }}
-        >
-          View Shared Plan
-        </button>
-        <button
-          type="button"
-          id="btn-compare-local"
-          class="banner-tab {$plannerStore.previewMode === 'local'
-            ? 'active btn-brand'
-            : ''}"
-          onclick={() => {
-            plannerStore.showLocalPreview();
-            const storedSettings = ls.getJson<{ workWeekOnly?: boolean }>('noonarby-meal-plan-settings');
-            if (storedSettings?.workWeekOnly !== undefined) {
-              settingsStore.update((s) => ({
-                ...s,
-                workWeekOnly: !!storedSettings.workWeekOnly,
-              }));
-            }
-          }}
-        >
-          View My Draft
-        </button>
-      </div>
-    </div>
-    <div class="banner-actions">
-      <button
-        type="button"
-        id="btn-banner-keep"
-        class="banner-btn btn-brand"
-        title="Keep your local draft and clear shared parameters"
-        onclick={() => plannerStore.keepLocal()}
-      >
-        Keep My Draft
-      </button>
-      <button
-        type="button"
-        id="btn-banner-load"
-        class="banner-btn btn-brand"
-        title="Overwrite your draft with the shared plan"
-        onclick={() => plannerStore.loadShared()}
-      >
-        Load Shared Plan
-      </button>
-      <button
-        type="button"
-        id="btn-banner-merge"
-        class="banner-btn btn-brand"
-        title="Merge shared plan into your local draft"
-        onclick={() => plannerStore.mergePlan()}
-      >
-        Merge Both
-      </button>
-    </div>
-  </div>
-{/if}
-
 {#if showGenerateFallbackNotice}
   <div id="planner-fav-fallback-banner" class="planner-banner fav-fallback-banner">
     <div class="banner-compare-group">
@@ -527,6 +521,7 @@
   onGenerateDinnerPlan={handleGenerateDinnerPlan}
   onClearPlan={() => plannerStore.clearPlan()}
   onSharePlan={sharePlanUrl}
+  onImportPlan={handleOpenImportModal}
   onExportList={() => (isExportModalOpen = true)}
   onCopyMenu={copyMenuTextToClipboard}
   onResetCheckboxes={() => shoppingCheckedStore.clearChecked()}
@@ -594,6 +589,12 @@
   title="Combined Shopping List"
   items={combinedExportItems}
 />
+<ImportPlanModal
+  isOpen={isImportModalOpen}
+  initialIncomingPlan={pendingUrlImport}
+  onClose={handleCloseImportModal}
+  onApply={handleApplyImportedPlan}
+/>
 <StorageDetailsModal
   isOpen={isStorageModalOpen}
   onClose={() => (isStorageModalOpen = false)}
@@ -654,30 +655,6 @@
     gap: 1rem;
   }
 
-  .banner-tabs {
-    background-color: var(--font-controls-bg);
-    border: 1px solid var(--border-ultra-subtle);
-    border-radius: 8px;
-    display: flex;
-    padding: 2px;
-  }
-
-  .banner-tab {
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    color: var(--font-btn-text);
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.3rem 0.75rem;
-    transition: all 0.2s ease;
-  }
-
-  .banner-tab:hover {
-    color: var(--noonblue);
-  }
-
   .banner-actions {
     display: flex;
     gap: 0.5rem;
@@ -698,7 +675,6 @@
     transform: translateY(-1px);
   }
 
-  #plan-conflict-banner,
   .fav-fallback-banner {
     display: flex;
   }

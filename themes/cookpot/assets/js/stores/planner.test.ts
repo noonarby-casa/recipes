@@ -1,5 +1,9 @@
 import { describe, expect, test, beforeEach } from 'vitest';
-import { plannerStore, getRecentCustomDishes } from './planner';
+import {
+  plannerStore,
+  getRecentCustomDishes,
+  getPlanForWindow,
+} from './planner';
 import { get } from 'svelte/store';
 
 const storageMock = (() => {
@@ -75,5 +79,71 @@ describe('plannerStore custom recipes & recent dishes', () => {
     expect(recents[0].title).toBe('Pancakes');
     expect(recents[0].baseServings).toBe(2);
     expect(recents[1].title).toBe('Tacos');
+  });
+
+  test('applyImportedPlan replaces or appends meals in the target date window', () => {
+    plannerStore.applyImportedPlan(
+      '2026-12-28',
+      5,
+      [
+        {
+          instanceId: 'orig-1',
+          permalink: '/recipes/tacos/',
+          scale: 1,
+          date: '2026-12-28',
+        },
+      ],
+      'replace',
+    );
+
+    expect(getPlanForWindow('2026-12-28', 5)).toHaveLength(1);
+
+    // Merge preserves append-all behavior even for matching date/permalink
+    plannerStore.applyImportedPlan(
+      '2026-12-28',
+      5,
+      [
+        {
+          instanceId: 'imp-1',
+          permalink: '/recipes/tacos/',
+          scale: 1.5,
+          date: '2026-12-28',
+        },
+        {
+          instanceId: 'imp-2',
+          permalink: '/recipes/pasta/',
+          scale: 1,
+          date: '2026-12-29',
+        },
+      ],
+      'merge',
+    );
+
+    const merged = getPlanForWindow('2026-12-28', 5);
+    expect(merged).toHaveLength(3);
+    expect(merged.map((m) => m.permalink)).toEqual([
+      '/recipes/tacos/',
+      '/recipes/tacos/',
+      '/recipes/pasta/',
+    ]);
+
+    // Replace overwrites target window cleanly
+    plannerStore.applyImportedPlan(
+      '2026-12-28',
+      5,
+      [
+        {
+          instanceId: 'imp-3',
+          permalink: '/recipes/chili/',
+          scale: 1,
+          date: '2026-12-30',
+        },
+      ],
+      'replace',
+    );
+
+    const replaced = getPlanForWindow('2026-12-28', 5);
+    expect(replaced).toHaveLength(1);
+    expect(replaced[0].permalink).toBe('/recipes/chili/');
   });
 });

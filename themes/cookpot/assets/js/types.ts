@@ -228,7 +228,6 @@ export interface PlannerState {
   sharedPlan: PlannedItem[];
   hasConflict: boolean;
   isPreviewing: boolean;
-  previewMode: 'local' | 'shared';
   lastRemovedRecipe: PlannedItem | null;
   lastRemovedIndex: number | null;
 }
