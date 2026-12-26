@@ -11,17 +11,27 @@ export function getThemePreference(): ThemeOption {
   return 'system';
 }
 
-function applyTheme(theme: ThemeOption): void {
-  if (theme === 'dark') {
-    document.documentElement.classList.add('dark-mode');
-  } else if (theme === 'light') {
-    document.documentElement.classList.remove('dark-mode');
-  } else {
-    const isDark =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.classList.toggle('dark-mode', isDark);
+const LIGHT_THEME_COLOR = '#ffffff';
+const DARK_THEME_COLOR = '#121212';
+
+function updateThemeColorMeta(isDark: boolean): void {
+  if (typeof document === 'undefined') {
+    return;
   }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', isDark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
+  }
+}
+
+function applyTheme(theme: ThemeOption): void {
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark-mode', isDark);
+  updateThemeColorMeta(isDark);
 }
 
 export function setThemePreference(theme: ThemeOption): void {
@@ -35,10 +45,14 @@ export function initDarkMode(): void {
   if (typeof window === 'undefined') {
     return;
   }
+  updateThemeColorMeta(
+    document.documentElement.classList.contains('dark-mode'),
+  );
   const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
   const handleMediaChange = (e: MediaQueryListEvent) => {
     if (getThemePreference() === 'system') {
       document.documentElement.classList.toggle('dark-mode', e.matches);
+      updateThemeColorMeta(e.matches);
     }
   };
   if (mediaQuery.addEventListener) {

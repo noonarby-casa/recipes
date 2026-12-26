@@ -258,8 +258,20 @@ function initSingleRecipeMobileToggle() {
   });
 }
 
+function initServiceWorker(): void {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return;
+  }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err: unknown) => {
+      console.warn('[ServiceWorker] Registration failed:', err);
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initDarkMode();
+  initServiceWorker();
   initRandomRecipe();
   initSvelteIslands();
   initSingleRecipeMobileToggle();

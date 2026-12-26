@@ -1,13 +1,18 @@
 <meta charset="utf-8" />
+<meta name="theme-color" content="#ffffff" />
 <script>
   (function () {
     var savedTheme = localStorage.getItem('theme');
-    if (
+    var isDark =
       savedTheme === 'dark' ||
       ((!savedTheme || savedTheme === 'system') &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches)
-    ) {
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) {
       document.documentElement.classList.add('dark-mode');
+      var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+      if (metaThemeColor) {
+        metaThemeColor.setAttribute('content', '#121212');
+      }
     }
   })();
 </script>
@@ -79,13 +84,19 @@
 <meta name="twitter:description" content="{{ $description }}" />
 <meta name="twitter:image" content="{{ $ogImage }}" />
 
+{{- with resources.Get "manifest.webmanifest" }}
+  {{- $manifest := . | resources.ExecuteAsTemplate "manifest.webmanifest" $ }}
+  <link rel="manifest" href="{{ $manifest.RelPermalink }}" />
+{{- end }}
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
 <link rel="icon" type="image/png" href="{{ "icon-72.png" | relURL }}" />
 <link rel="apple-touch-icon" href="{{ "icon-600.png" | relURL }}" />
 <link
   rel="icon"
   type="image/png"
   sizes="192x192"
-  href="{{ "icon-600.png" | relURL }}"
+  href="{{ "icon-192.png" | relURL }}"
 />
 {{ partialCached "head/css.html" . }}
 {{ partialCached "head/js.html" . }}

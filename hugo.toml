@@ -20,3 +20,7 @@ disableKinds = ["taxonomy", "term"]
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+
+[params]
+  pwaName = 'Noonarby Casa Recipes'
+  description = 'Delicious homemade recipes from the Noonarby Casa.'

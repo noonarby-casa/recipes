@@ -20,4 +20,5 @@ resources
 
 # Hugo template JSON files
 themes/cookpot/layouts/**/*.json
+themes/cookpot/assets/manifest.webmanifest
 

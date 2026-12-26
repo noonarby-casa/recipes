@@ -1,0 +1,72 @@
+{
+  "id": {{ site.Home.RelPermalink | jsonify }},
+  "name": {{ with site.Params.pwaName }}{{ . | jsonify }}{{ else }}{{ site.Title | jsonify }}{{ end }},
+  "short_name": {{ site.Title | jsonify }},
+  "description": {{ with site.Params.description }}{{ . | jsonify }}{{ else }}{{ site.Title | jsonify }}{{ end }},
+  "start_url": {{ site.Home.RelPermalink | jsonify }},
+  "scope": {{ site.Home.RelPermalink | jsonify }},
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": {{ "icon-192.png" | relURL | jsonify }},
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": {{ "icon-512.png" | relURL | jsonify }},
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": {{ "icon-512-maskable.png" | relURL | jsonify }},
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Meal Planner",
+      "short_name": "Meal Plan",
+      "description": "Plan meals and generate a shopping list",
+      "url": {{ "plan/" | relURL | jsonify }},
+      "icons": [
+        {
+          "src": {{ "icon-192.png" | relURL | jsonify }},
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Cook Mode",
+      "short_name": "Cook",
+      "description": "Multi-meal cooking schedule and timeline",
+      "url": {{ "cook/" | relURL | jsonify }},
+      "icons": [
+        {
+          "src": {{ "icon-192.png" | relURL | jsonify }},
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Timers",
+      "short_name": "Timers",
+      "description": "View active cooking timers",
+      "url": {{ "timers/" | relURL | jsonify }},
+      "icons": [
+        {
+          "src": {{ "icon-192.png" | relURL | jsonify }},
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

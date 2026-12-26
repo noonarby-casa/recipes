@@ -1,4 +1,5 @@
 html {
+  overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
 }
 
